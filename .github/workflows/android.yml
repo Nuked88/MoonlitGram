@@ -15,8 +15,9 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
-        with:
-          submodules: recursive
+
+      - name: Checkout Android sources
+        run: git submodule update --init --depth=1 --recursive android
 
       - name: Apply TeleFax changes
         run: git -C android apply ../patches/android.patch
@@ -36,7 +37,8 @@ jobs:
             "platforms;android-37" \
             "build-tools;37.0.0" \
             "ndk;23.2.8568313" \
-            "cmake;3.22.1"
+            "cmake;3.22.1" \
+            --channel=3
 
       - uses: actions/cache@v4
         id: native-cache
