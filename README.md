@@ -37,9 +37,9 @@ Both directories are Git submodules so upstream updates remain explicit and revi
   automatic order. The optimized `latestUniversalRelease` build includes
   TeleFax's Firebase configuration and is not marked as experimental.
 - Desktop: “Read Aloud” is available from a text message's context menu and
-  uses Qt TextToSpeech. Dragging any chat in the main list activates the same
-  per-account local ordering; “Use Automatic Chat Order” in a chat's context
-  menu resets it. The complete Windows x64 Release build succeeds.
+  uses Qt TextToSpeech. Dragging any chat vertically in “All chats” activates
+  the same per-account local ordering; “Use Automatic Chat Order” in a chat's
+  context menu resets it. The complete Windows x64 Release build succeeds.
 
 ## Windows installer
 
