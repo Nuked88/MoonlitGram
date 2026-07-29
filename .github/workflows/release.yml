@@ -162,7 +162,7 @@ jobs:
   windows:
     name: Windows x64 installer
     needs: metadata
-    runs-on: windows-latest
+    runs-on: windows-2025-vs2026
     timeout-minutes: 360
     defaults:
       run:
@@ -186,6 +186,28 @@ jobs:
           if not exist ThirdParty mkdir ThirdParty
           if not exist Libraries mkdir Libraries
 
+      - name: Install ATL for MSVC 14.44
+        shell: pwsh
+        run: |
+          $installer = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\setup.exe"
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $installPath = & $vswhere -latest -products * `
+            -requires Microsoft.VisualStudio.Component.VC.14.44.17.14.x86.x64 `
+            -property installationPath
+          if (-not $installPath) {
+            throw "Visual Studio with the MSVC 14.44 toolset was not found."
+          }
+          $process = Start-Process -FilePath $installer -Wait -PassThru -ArgumentList @(
+            "modify",
+            "--installPath", "`"$installPath`"",
+            "--add", "Microsoft.VisualStudio.Component.VC.14.44.17.14.ATL",
+            "--quiet",
+            "--norestart"
+          )
+          if ($process.ExitCode -notin 0, 3010) {
+            throw "Visual Studio Installer failed with exit code $($process.ExitCode)."
+          }
+
       - name: Set up MSVC
         uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756
         with:
@@ -193,27 +215,58 @@ jobs:
           sdk: 10.0.26100.0
           toolset: 14.44
 
+      - name: Verify ATL
+        shell: pwsh
+        run: |
+          $header = Join-Path $env:VCToolsInstallDir "atlmfc\include\atlbase.h"
+          if (-not (Test-Path -LiteralPath $header -PathType Leaf)) {
+            throw "ATL preflight failed: $header is missing."
+          }
+          $source = Join-Path $env:RUNNER_TEMP "atl-preflight.cpp"
+          $object = Join-Path $env:RUNNER_TEMP "atl-preflight.obj"
+          Set-Content -Encoding ascii -LiteralPath $source -Value "#include <sphelper.h>"
+          & cl.exe /nologo /c $source "/Fo$object"
+          if ($LASTEXITCODE -ne 0) {
+            throw "ATL preflight compilation failed."
+          }
+
       - name: Configure NuGet
         run: |
           nuget sources Disable -Name "Microsoft Visual Studio Offline Packages"
           nuget sources Add -Source https://api.nuget.org/v3/index.json & exit 0
 
       - name: Cache third-party tools
-        uses: actions/cache@v4
+        id: windows-third-party-cache
+        uses: actions/cache/restore@v4
         with:
           path: ThirdParty
-          key: windows-x64-third-party-${{ hashFiles('desktop/Telegram/build/prepare/prepare.py') }}
-          restore-keys: windows-x64-third-party-
+          key: windows-vs2026-14.44-x64-third-party-${{ hashFiles('desktop/Telegram/build/prepare/prepare.py') }}
+          restore-keys: windows-vs2026-14.44-x64-third-party-
 
       - name: Cache Windows libraries
-        uses: actions/cache@v4
+        id: windows-libraries-cache
+        uses: actions/cache/restore@v4
         with:
           path: Libraries/win64
-          key: windows-x64-libraries-${{ hashFiles('desktop/Telegram/build/prepare/prepare.py') }}
-          restore-keys: windows-x64-libraries-
+          key: windows-vs2026-14.44-x64-libraries-${{ hashFiles('desktop/Telegram/build/prepare/prepare.py') }}
+          restore-keys: windows-vs2026-14.44-x64-libraries-
 
       - name: Build dependencies
         run: desktop\Telegram\build\prepare\win.bat silent
+
+      - name: Save Windows libraries
+        if: steps.windows-libraries-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: Libraries/win64
+          key: windows-vs2026-14.44-x64-libraries-${{ hashFiles('desktop/Telegram/build/prepare/prepare.py') }}
+
+      - name: Save third-party tools
+        if: steps.windows-third-party-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ThirdParty
+          key: windows-vs2026-14.44-x64-third-party-${{ hashFiles('desktop/Telegram/build/prepare/prepare.py') }}
 
       - name: Validate credentials
         shell: pwsh
