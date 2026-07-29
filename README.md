@@ -31,9 +31,10 @@ Both directories are Git submodules so upstream updates remain explicit and revi
 ## Current status
 
 - Android: “Read aloud” is available from a text message's context menu and
-  uses Android's local `TextToSpeech` engine. Long-pressing a chat avatar and
+  uses Android's local `TextToSpeech` engine. Long-pressing a chat row and
   dragging it activates unlimited, per-account local ordering for the main
-  chat list; the context menu can restore Telegram's automatic order. The
+  list, folders, and archive; the context menu can restore Telegram's
+  automatic order. The
   `latestUniversalDebug` Java sources compile successfully.
 - Desktop: “Read Aloud” is available from a text message's context menu and
   uses Qt TextToSpeech. Dragging any chat in the main list activates the same
@@ -71,6 +72,9 @@ build.bat all
 `android-full` rebuilds libvpx and FFmpeg and is intended for a clean machine
 or dependency upgrades. The optional second argument is the artifact version;
 it defaults to `0.1.0-test`.
+
+`windows` reads the Telegram production credentials from the ignored
+`android/local.properties`, configures the Desktop build, and then compiles it.
 
 ## Continuous integration
 

@@ -61,7 +61,7 @@ exit /b %ERRORLEVEL%
 
 :windows
 call :prepare || exit /b 1
-cmake --build "%ROOT%desktop\out" --config Release --target Telegram --parallel
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%ROOT%packaging\windows\build-production.ps1"
 exit /b %ERRORLEVEL%
 
 :installer

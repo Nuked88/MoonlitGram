@@ -1,3 +1,9 @@
+diff --git a/app/jni/third_party/libvpx b/app/jni/third_party/libvpx
+--- a/app/jni/third_party/libvpx
++++ b/app/jni/third_party/libvpx
+@@ -1 +1 @@
+-Subproject commit 1024874c5919305883187e2953de8fcb4c3d7fa6
++Subproject commit 1024874c5919305883187e2953de8fcb4c3d7fa6-dirty
 diff --git a/app/src/main/AndroidManifest.xml b/app/src/main/AndroidManifest.xml
 index 0c4eba1..8ef270d 100644
 --- a/app/src/main/AndroidManifest.xml
@@ -35,7 +41,7 @@ index f130fc7..31f1338 100644
  
      if (!isMore && msg.isTranslated()) {
 diff --git a/app/src/main/java/org/thunderdog/challegram/component/dialogs/ChatsAdapter.java b/app/src/main/java/org/thunderdog/challegram/component/dialogs/ChatsAdapter.java
-index 952634d..4d7ef06 100644
+index 952634d..7008aab 100644
 --- a/app/src/main/java/org/thunderdog/challegram/component/dialogs/ChatsAdapter.java
 +++ b/app/src/main/java/org/thunderdog/challegram/component/dialogs/ChatsAdapter.java
 @@ -31,6 +31,7 @@ import org.thunderdog.challegram.core.Lang;
@@ -65,18 +71,24 @@ index 952634d..4d7ef06 100644
    private int totalRes = R.string.xChats;
  
    private final LinearLayoutManager layoutManager;
-@@ -60,6 +65,10 @@ public class ChatsAdapter extends RecyclerView.Adapter<ChatsViewHolder> {
+@@ -60,6 +65,16 @@ public class ChatsAdapter extends RecyclerView.Adapter<ChatsViewHolder> {
      this.context = context;
      this.layoutManager = layoutManager;
      this.chats = new ArrayList<>();
-+    this.localOrderKey = context.chatList().getConstructor() == TdApi.ChatListMain.CONSTRUCTOR
-+      ? "telefax_chat_order_" + context.tdlib().accountId()
-+      : null;
++    TdApi.ChatList chatList = context.chatList();
++    String accountKey = "telefax_chat_order_" + context.tdlib().accountId();
++    this.localOrderKey = chatList.getConstructor() == TdApi.ChatListMain.CONSTRUCTOR
++      ? accountKey
++      : chatList instanceof TdApi.ChatListArchive
++        ? accountKey + "_archive"
++        : chatList instanceof TdApi.ChatListFolder
++          ? accountKey + "_folder_" + ((TdApi.ChatListFolder) chatList).chatFolderId
++          : null;
 +    this.localChatOrder = localOrderKey != null ? Settings.instance().getLongArray(localOrderKey) : null;
    }
  
    public void checkChatListMode () {
-@@ -187,7 +196,7 @@ public class ChatsAdapter extends RecyclerView.Adapter<ChatsViewHolder> {
+@@ -187,7 +202,7 @@ public class ChatsAdapter extends RecyclerView.Adapter<ChatsViewHolder> {
        case VIEW_TYPE_CHAT: {
          TGChat currentChat = getChatByItemPosition(position);
          TGChat nextChat = getChatByItemPosition(position + 1);
@@ -85,7 +97,7 @@ index 952634d..4d7ef06 100644
          break;
        }
        case VIEW_TYPE_INFO: {
-@@ -395,6 +404,12 @@ public class ChatsAdapter extends RecyclerView.Adapter<ChatsViewHolder> {
+@@ -395,6 +410,12 @@ public class ChatsAdapter extends RecyclerView.Adapter<ChatsViewHolder> {
        }
      }
      if (addedItemCount > 0) {
@@ -98,7 +110,7 @@ index 952634d..4d7ef06 100644
        int positionStart = getItemPositionByChatIndex(atIndex);
        notifyItemRangeInserted(positionStart, addedItemCount);
        if (firstAddedItem != null && lastChat != null && lastChat.isPinnedOrSpecial() != firstAddedItem.isPinnedOrSpecial()) {
-@@ -549,17 +564,24 @@ public class ChatsAdapter extends RecyclerView.Adapter<ChatsViewHolder> {
+@@ -549,17 +570,24 @@ public class ChatsAdapter extends RecyclerView.Adapter<ChatsViewHolder> {
      return !context.isFiltered() && getHeaderChatCount(false, null) >= 2;
    }
  
@@ -127,7 +139,7 @@ index 952634d..4d7ef06 100644
      }
      return count;
    }
-@@ -567,7 +589,7 @@ public class ChatsAdapter extends RecyclerView.Adapter<ChatsViewHolder> {
+@@ -567,7 +595,7 @@ public class ChatsAdapter extends RecyclerView.Adapter<ChatsViewHolder> {
    public int getHeaderChatCount (boolean includeSponsor, @Nullable ArrayList<Long> pinnedChatIds) {
      int count = 0;
      for (TGChat chat : chats) {
@@ -136,7 +148,7 @@ index 952634d..4d7ef06 100644
          count++;
          if (chat.isPinned() && pinnedChatIds != null)
            pinnedChatIds.add(chat.getChatId());
-@@ -593,7 +615,40 @@ public class ChatsAdapter extends RecyclerView.Adapter<ChatsViewHolder> {
+@@ -593,7 +621,40 @@ public class ChatsAdapter extends RecyclerView.Adapter<ChatsViewHolder> {
      context.tdlib().send(new TdApi.SetPinnedChats(context.chatList(), ArrayUtils.asArray(chatIds)), context.tdlib().typedOkHandler());
    }
  
@@ -178,7 +190,7 @@ index 952634d..4d7ef06 100644
  
    public int refreshLastMessage (long chatId, long messageId, boolean needRebuild) {
      int index = indexOfChat(chatId);
-@@ -651,11 +706,11 @@ public class ChatsAdapter extends RecyclerView.Adapter<ChatsViewHolder> {
+@@ -651,11 +712,11 @@ public class ChatsAdapter extends RecyclerView.Adapter<ChatsViewHolder> {
    }
  
    private boolean needShadowDecoration (TGChat a, TGChat b) {
@@ -192,7 +204,7 @@ index 952634d..4d7ef06 100644
      if (chatIndex != -1) {
        TGChat removedChat = removeChat(chatIndex);
        if (removedChat.getChatId() != chat.id)
-@@ -678,6 +733,17 @@ public class ChatsAdapter extends RecyclerView.Adapter<ChatsViewHolder> {
+@@ -678,6 +739,17 @@ public class ChatsAdapter extends RecyclerView.Adapter<ChatsViewHolder> {
    }
  
    public int moveChat (TdApi.Chat chat, int fromIndex, int toIndex, Tdlib.ChatChange changeInfo) {
@@ -210,7 +222,7 @@ index 952634d..4d7ef06 100644
      TGChat parsedChat;
      if (hasArchive) {
        fromIndex++;
-@@ -710,6 +776,15 @@ public class ChatsAdapter extends RecyclerView.Adapter<ChatsViewHolder> {
+@@ -710,6 +782,15 @@ public class ChatsAdapter extends RecyclerView.Adapter<ChatsViewHolder> {
  
    public int addChat (TdApi.Chat chat, int atIndex, Tdlib.ChatChange changeInfo) {
      TGChat newChat = new TGChat(context.getParentOrSelf(), context.chatList(), chat, false);
@@ -226,7 +238,7 @@ index 952634d..4d7ef06 100644
      int index = hasArchive ? atIndex + 1 : atIndex;
      newChat.makeMeasures();
      int flags = changeInfo.metadataChanged() ? ORDER_INVALIDATE_DECORATIONS : 0;
-@@ -721,7 +796,7 @@ public class ChatsAdapter extends RecyclerView.Adapter<ChatsViewHolder> {
+@@ -721,7 +802,7 @@ public class ChatsAdapter extends RecyclerView.Adapter<ChatsViewHolder> {
    }
  
    public int updateChat (TdApi.Chat chat, int index, Tdlib.ChatChange changeInfo) {
@@ -235,7 +247,7 @@ index 952634d..4d7ef06 100644
      TGChat parsedChat = chats.get(chatIndex);
      if (parsedChat.getChatId() != chat.id)
        throw new IllegalStateException();
-@@ -729,6 +804,58 @@ public class ChatsAdapter extends RecyclerView.Adapter<ChatsViewHolder> {
+@@ -729,6 +810,58 @@ public class ChatsAdapter extends RecyclerView.Adapter<ChatsViewHolder> {
      return changeInfo.metadataChanged() ? ORDER_INVALIDATE_DECORATIONS : 0;
    }
  
@@ -361,7 +373,7 @@ index 1ad8c9b..f27c9f0 100644
      getAppHandler().openNumber(number);
    }
 diff --git a/app/src/main/java/org/thunderdog/challegram/ui/ChatsController.java b/app/src/main/java/org/thunderdog/challegram/ui/ChatsController.java
-index a04129b..fdb473f 100644
+index a04129b..b61b762 100644
 --- a/app/src/main/java/org/thunderdog/challegram/ui/ChatsController.java
 +++ b/app/src/main/java/org/thunderdog/challegram/ui/ChatsController.java
 @@ -286,7 +286,7 @@ public class ChatsController extends TelegramViewController<ChatsController.Argu
@@ -464,8 +476,12 @@ index a04129b..fdb473f 100644
    }
  
    @Override
-@@ -3157,7 +3188,7 @@ public class ChatsController extends TelegramViewController<ChatsController.Argu
-     if (!(v instanceof ChatView) || !((ChatView) v).canStartDrag(x, y))
+@@ -3154,10 +3185,10 @@ public class ChatsController extends TelegramViewController<ChatsController.Argu
+ 
+   @Override
+   public boolean onInterceptLongPress (BaseView v, float x, float y) {
+-    if (!(v instanceof ChatView) || !((ChatView) v).canStartDrag(x, y))
++    if (!(v instanceof ChatView))
        return false;
      TGChat chat = ((ChatView) v).getChat();
 -    if (chatsView != null && chat.isPinned() && adapter.canDragPinnedChats()) {
@@ -563,56 +579,6 @@ index 086abcb..108cf2f 100644
 -</resources>
 \ No newline at end of file
 +</resources>
-diff --git a/scripts/build-native-windows.sh b/scripts/build-native-windows.sh
-new file mode 100644
-index 0000000..0e91ada
---- /dev/null
-+++ b/scripts/build-native-windows.sh
-@@ -0,0 +1,44 @@
-+#!/usr/bin/env bash
-+set -e
-+
-+cd "$(dirname "$0")/.."
-+
-+if [[ -z "$ANDROID_SDK_ROOT" ]]; then
-+  ANDROID_SDK_ROOT="$(cygpath -u "$LOCALAPPDATA/Android/Sdk")"
-+elif [[ "$ANDROID_SDK_ROOT" != /* ]]; then
-+  ANDROID_SDK_ROOT="$(cygpath -u "$ANDROID_SDK_ROOT")"
-+fi
-+export ANDROID_SDK_ROOT
-+
-+source scripts/set-env.sh
-+
-+MSYS_ROOT="$(cygpath -u "$(pwd)/../ThirdParty/msys64")"
-+MSYS_BIN="$MSYS_ROOT/usr/bin"
-+MSYS_MAKE="$MSYS_BIN/make.exe"
-+MSYS_SHELL="$MSYS_BIN/bash.exe"
-+NDK_BIN="$ANDROID_SDK_ROOT/ndk/$ANDROID_NDK_VERSION_PRIMARY/toolchains/llvm/prebuilt/windows-x86_64/bin"
-+
-+[[ -f "$MSYS_MAKE" ]] || { echo "Missing $MSYS_MAKE"; exit 1; }
-+[[ -f "$MSYS_SHELL" ]] || { echo "Missing $MSYS_SHELL"; exit 1; }
-+
-+MSYS_MAKE_WIN="$(cygpath -m "$MSYS_MAKE")"
-+MSYS_SHELL_WIN="$(cygpath -m "$MSYS_SHELL")"
-+MAKE_PATH="$MSYS_BIN:$NDK_BIN:/c/Windows/System32:/c/Windows"
-+
-+make() {
-+  "$MSYS_MAKE" \
-+    "SHELL=$MSYS_SHELL_WIN" \
-+    "MAKE=$MSYS_MAKE_WIN" \
-+    "PATH=$MAKE_PATH" \
-+    "$@"
-+}
-+export -f make
-+export FLAVORS=latest
-+export ABIS="arm64-v8a armeabi-v7a"
-+
-+if [[ -f local.properties ]]; then
-+  source scripts/private/build-vpx-impl.sh
-+  source scripts/private/build-ffmpeg-impl.sh
-+else
-+  source scripts/setup.sh --skip-sdk-setup
-+fi
 diff --git a/scripts/private/build-ffmpeg-impl.sh b/scripts/private/build-ffmpeg-impl.sh
 index c6a3071..3fa4ae0 100755
 --- a/scripts/private/build-ffmpeg-impl.sh
@@ -703,20 +669,3 @@ index d450461..1c0b536 100644
 +find app/jni/third_party/libvpx -name '*.asm' -exec sed -i 's/\x0D$//' {} +
 +sed -i 's/;\\1;"/;\\$1;"/' app/jni/third_party/libvpx/build/make/gen_asm_deps.sh
 +echo "libvpx patched to build with Windows"
-diff --git a/scripts/windows/win.vpx-libs.mk.patch b/scripts/windows/win.vpx-libs.mk.patch
-new file mode 100644
-index 0000000..242b9a8
---- /dev/null
-+++ b/scripts/windows/win.vpx-libs.mk.patch
-@@ -0,0 +1,11 @@
-+--- vpx-libs.mk
-++++ win.vpx-libs.mk
-+@@ -446,8 +446,7 @@
-+ $(BUILD_PFX)vpx_config.asm: $(BUILD_PFX)vpx_config.h
-+ 	@echo "    [CREATE] $@"
-+ 	@LC_ALL=C grep -E "#define [A-Z0-9_]+ [01]" $< \
-+-	    | awk '{print $$2 " EQU " $$3}' $(ADS2GAS) > $@
-+-	@echo "        END" $(ADS2GAS) >> $@
-++	    | awk '{print ".equ " $$2 " , " $$3}' > $@
-+ CLEAN-OBJS += $(BUILD_PFX)vpx_config.asm
-+ endif
