@@ -81,10 +81,19 @@ it defaults to `0.1.1`.
 
 ## Continuous integration
 
-The Android workflow runs manually or for tags named `v*`. Before enabling it
-on a private GitHub repository, add `TELEGRAM_API_ID` and
-`TELEGRAM_API_HASH` as repository Actions secrets. Artifacts are retained for
-three days to stay within the GitHub Free storage allowance.
+The `Build and release` workflow compiles the signed Android release APK and
+the Windows x64 installer. It runs manually for validation and automatically
+for tags named `v*`; tagged builds publish both files in one GitHub Release.
+The required Actions secrets are `TELEGRAM_API_ID`, `TELEGRAM_API_HASH`,
+`GOOGLE_SERVICES_JSON`, and `ANDROID_KEYSTORE_BASE64`. Temporary CI artifacts
+are retained for three days.
 
-The Windows desktop build remains local for now because its clean dependency
-build is substantially heavier than the standard hosted Windows runner.
+After merging and testing CI, create a release from a clean, synchronized
+`main` branch with:
+
+```bat
+release.bat 0.1.2
+```
+
+This creates and pushes `v0.1.2`; GitHub builds, verifies, and publishes both
+installers together with SHA-256 checksums.

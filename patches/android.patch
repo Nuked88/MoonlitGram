@@ -1,9 +1,3 @@
-diff --git a/app/jni/third_party/libvpx b/app/jni/third_party/libvpx
---- a/app/jni/third_party/libvpx
-+++ b/app/jni/third_party/libvpx
-@@ -1 +1 @@
--Subproject commit 1024874c5919305883187e2953de8fcb4c3d7fa6
-+Subproject commit 1024874c5919305883187e2953de8fcb4c3d7fa6-dirty
 diff --git a/app/src/main/AndroidManifest.xml b/app/src/main/AndroidManifest.xml
 index 0c4eba1..8ef270d 100644
 --- a/app/src/main/AndroidManifest.xml
