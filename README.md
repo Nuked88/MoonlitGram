@@ -34,8 +34,8 @@ Both directories are Git submodules so upstream updates remain explicit and revi
   uses Android's local `TextToSpeech` engine. Long-pressing a chat row and
   dragging it activates unlimited, per-account local ordering for the main
   list, folders, and archive; the context menu can restore Telegram's
-  automatic order. The
-  `latestUniversalDebug` Java sources compile successfully.
+  automatic order. The optimized `latestUniversalRelease` build includes
+  TeleFax's Firebase configuration and is not marked as experimental.
 - Desktop: “Read Aloud” is available from a text message's context menu and
   uses Qt TextToSpeech. Dragging any chat in the main list activates the same
   per-account local ordering; “Use Automatic Chat Order” in a chat's context
@@ -56,7 +56,7 @@ The package installs `TeleFax.exe` and keeps its data under
 The production build must be configured locally with its own Telegram
 `api_id` and `api_hash`; never commit either credential.
 
-## Repeatable Windows builds
+## Repeatable builds
 
 From the repository root:
 
@@ -68,10 +68,13 @@ build.bat installer
 build.bat all
 ```
 
-`android` reuses native dependencies and is the normal fast path.
+`android` creates the signed universal release APK and reuses native
+dependencies. It requires the ignored root `google-services.json` for
+`com.telefax.client` and an ignored keystore configured through
+`android/local.properties`.
 `android-full` rebuilds libvpx and FFmpeg and is intended for a clean machine
 or dependency upgrades. The optional second argument is the artifact version;
-it defaults to `0.1.0-test`.
+it defaults to `0.1.1`.
 
 `windows` reads the Telegram production credentials from the ignored
 `android/local.properties`, configures the Desktop build, and then compiles it.

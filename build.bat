@@ -4,7 +4,7 @@ setlocal EnableExtensions
 set "ROOT=%~dp0"
 set "MODE=%~1"
 set "VERSION=%~2"
-if not defined VERSION set "VERSION=0.1.0-test"
+if not defined VERSION set "VERSION=0.1.1"
 
 if /I "%MODE%"=="android" goto android
 if /I "%MODE%"=="android-deps" goto android_deps
@@ -34,30 +34,8 @@ if not exist "%ROOT%android\local.properties" (
   echo Missing android\local.properties. Run: build.bat android-deps
   exit /b 1
 )
-pushd "%ROOT%android"
-set "GIT_CONFIG_COUNT=1"
-set "GIT_CONFIG_KEY_0=safe.directory"
-set "GIT_CONFIG_VALUE_0=*"
-call gradlew.bat :app:assembleLatestUniversalDebug --no-daemon
-if errorlevel 1 (
-  popd
-  exit /b 1
-)
-if not exist "%ROOT%dist\android" mkdir "%ROOT%dist\android"
-for /f "delims=" %%F in ('dir /b /a-d /o-d "app\build\outputs\apk\latestUniversal\debug\*.apk"') do (
-  copy /y "app\build\outputs\apk\latestUniversal\debug\%%F" "%ROOT%dist\android\TeleFax-%VERSION%-universal-debug.apk" >nul
-  powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%ROOT%packaging\android\sign-local.ps1" -ApkPath "%ROOT%dist\android\TeleFax-%VERSION%-universal-debug.apk"
-  if errorlevel 1 (
-    popd
-    exit /b 1
-  )
-  echo %ROOT%dist\android\TeleFax-%VERSION%-universal-debug.apk
-  popd
-  exit /b 0
-)
-echo APK not found.
-popd
-exit /b 1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%ROOT%packaging\android\build-release.ps1" -Version "%VERSION%"
+exit /b %ERRORLEVEL%
 
 :android_full
 call "%~f0" android-deps "%VERSION%" || exit /b 1

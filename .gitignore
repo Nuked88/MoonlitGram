@@ -1,5 +1,6 @@
 /Libraries/
 /ThirdParty/
 /dist/
+/google-services.json
 signing/
 /.tmp-empty-lib-test/
