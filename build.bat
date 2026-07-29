@@ -46,6 +46,11 @@ if errorlevel 1 (
 if not exist "%ROOT%dist\android" mkdir "%ROOT%dist\android"
 for /f "delims=" %%F in ('dir /b /a-d /o-d "app\build\outputs\apk\latestUniversal\debug\*.apk"') do (
   copy /y "app\build\outputs\apk\latestUniversal\debug\%%F" "%ROOT%dist\android\TeleFax-%VERSION%-universal-debug.apk" >nul
+  powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%ROOT%packaging\android\sign-local.ps1" -ApkPath "%ROOT%dist\android\TeleFax-%VERSION%-universal-debug.apk"
+  if errorlevel 1 (
+    popd
+    exit /b 1
+  )
   echo %ROOT%dist\android\TeleFax-%VERSION%-universal-debug.apk
   popd
   exit /b 0
