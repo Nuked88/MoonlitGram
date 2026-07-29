@@ -1,0 +1,83 @@
+# TeleFax
+
+Working repository for an unofficial Telegram client with:
+
+- unlimited local chat ordering (separate from Telegram's server-side pins);
+- local text-to-speech;
+- Windows and Android first, followed by Linux and macOS.
+
+## Upstreams
+
+- `desktop/`: [Telegram Desktop](https://github.com/telegramdesktop/tdesktop), GPLv3 with OpenSSL exception.
+- `android/`: [Telegram X](https://github.com/TGX-Android/Telegram-X), GPLv3.
+
+Both directories are Git submodules so upstream updates remain explicit and reviewable.
+
+## Product constraints
+
+- Use an original name, logo, package ID, signing keys, `api_id`, and `api_hash`.
+- Clearly identify the app as an unofficial client using the Telegram API.
+- Preserve upstream copyright and license notices.
+- Release the complete corresponding source with every distributed binary.
+- Do not describe local ordering as Telegram pins: the server still enforces its own pin limit.
+
+## Initial scope
+
+1. Build both upstream clients unchanged.
+2. Add local manual ordering on Windows, then Android.
+3. Add message-level text-to-speech using the operating-system engines.
+4. Validate the desktop changes on Linux and macOS.
+
+## Current status
+
+- Android: “Read aloud” is available from a text message's context menu and
+  uses Android's local `TextToSpeech` engine. Long-pressing a chat avatar and
+  dragging it activates unlimited, per-account local ordering for the main
+  chat list; the context menu can restore Telegram's automatic order. The
+  `latestUniversalDebug` Java sources compile successfully.
+- Desktop: “Read Aloud” is available from a text message's context menu and
+  uses Qt TextToSpeech. Dragging any chat in the main list activates the same
+  per-account local ordering; “Use Automatic Chat Order” in a chat's context
+  menu resets it. The complete Windows x64 Release build succeeds.
+
+## Windows installer
+
+After building `desktop/out/Release/Telegram.exe`, create the independent
+per-user TeleFax installer with:
+
+```powershell
+.\packaging\windows\build-installer.ps1
+```
+
+The package installs `TeleFax.exe` and keeps its data under
+`%LOCALAPPDATA%\TeleFax\Data`, separate from Telegram Desktop.
+
+The production build must be configured locally with its own Telegram
+`api_id` and `api_hash`; never commit either credential.
+
+## Repeatable Windows builds
+
+From the repository root:
+
+```bat
+build.bat android
+build.bat android-full
+build.bat windows
+build.bat installer
+build.bat all
+```
+
+`android` reuses native dependencies and is the normal fast path.
+`android-full` rebuilds libvpx and FFmpeg and is intended for a clean machine
+or dependency upgrades. The optional second argument is the artifact version;
+it defaults to `0.1.0-test`.
+
+## Continuous integration
+
+The Android workflow runs manually or for tags named `v*`. Before enabling it
+on a private GitHub repository, add `TELEGRAM_API_ID` and
+`TELEGRAM_API_HASH` as repository Actions secrets. Artifacts are retained for
+three days to stay within the GitHub Free storage allowance.
+
+The Windows desktop build remains local for now because its clean dependency
+build is substantially heavier than the standard hosted Windows runner.

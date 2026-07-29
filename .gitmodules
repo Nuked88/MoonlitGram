@@ -1,0 +1,6 @@
+[submodule "desktop"]
+	path = desktop
+	url = https://github.com/telegramdesktop/tdesktop.git
+[submodule "android"]
+	path = android
+	url = https://github.com/TGX-Android/Telegram-X.git

@@ -1,0 +1,564 @@
+diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
+index 2844ab5..62bcae4 100644
+--- a/Telegram/CMakeLists.txt
++++ b/Telegram/CMakeLists.txt
+@@ -55,6 +55,8 @@ endif()
+ 
+ set_target_properties(Telegram PROPERTIES AUTOMOC ON)
+ 
++find_package(Qt${QT_VERSION_MAJOR} COMPONENTS TextToSpeech REQUIRED)
++
+ target_link_libraries(Telegram
+ PRIVATE
+     tdesktop::lib_fido2
+@@ -92,6 +94,7 @@ PRIVATE
+     desktop-app::external_openssl
+     desktop-app::external_openal
+     desktop-app::external_xxhash
++    Qt::TextToSpeech
+ )
+ 
+ if (NOT DESKTOP_APP_DISABLE_SWIFT6)
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 5d52e3a..ac244e1 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -5349,6 +5349,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_context_save_music_folder" = "... Downloads";
+ "lng_context_save_music_about" = "Choose where you want this audio to be saved.";
+ "lng_context_copy_text" = "Copy Text";
++"lng_context_read_aloud" = "Read Aloud";
++"lng_context_use_automatic_order" = "Use Automatic Chat Order";
+ "lng_context_open_gif" = "Open GIF";
+ "lng_context_save_gif" = "Add to GIFs";
+ "lng_context_delete_gif" = "Delete";
+diff --git a/Telegram/SourceFiles/dialogs/dialogs_entry.cpp b/Telegram/SourceFiles/dialogs/dialogs_entry.cpp
+index 3d4e41a..c5ec53a 100644
+--- a/Telegram/SourceFiles/dialogs/dialogs_entry.cpp
++++ b/Telegram/SourceFiles/dialogs/dialogs_entry.cpp
+@@ -246,6 +246,15 @@ int Entry::lookupPinnedIndex(FilterId filterId) const {
+ }
+ 
+ uint64 Entry::computeSortPosition(FilterId filterId) const {
++	if (!filterId && session().settings().manualChatOrderEnabled()) {
++		if (const auto history = asHistory()) {
++			if (history->folderKnown() && !history->folder()) {
++				const auto index = session().settings().manualChatOrderIndex(
++					history->peer->id);
++				return index ? PinnedDialogPos(index) : _sortKeyByDate;
++			}
++		}
++	}
+ 	const auto index = lookupPinnedIndex(filterId);
+ 	if (index) {
+ 		return PinnedDialogPos(index);
+diff --git a/Telegram/SourceFiles/dialogs/dialogs_indexed_list.cpp b/Telegram/SourceFiles/dialogs/dialogs_indexed_list.cpp
+index 43636f8..3ef73f0 100644
+--- a/Telegram/SourceFiles/dialogs/dialogs_indexed_list.cpp
++++ b/Telegram/SourceFiles/dialogs/dialogs_indexed_list.cpp
+@@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "dialogs/dialogs_indexed_list.h"
+ 
+ #include "main/main_session.h"
++#include "main/main_session_settings.h"
+ #include "data/data_session.h"
+ #include "history/history.h"
+ 
+@@ -88,10 +89,28 @@ void IndexedList::movePinned(Row *row, int deltaSign) {
+ 		Assert(swapPinnedIndexWith != cbegin());
+ 		--swapPinnedIndexWith;
+ 	}
++	const auto first = row->key();
++	const auto second = (*swapPinnedIndexWith)->key();
++	const auto firstHistory = first.history();
++	const auto secondHistory = second.history();
++	auto &settings = row->key().entry()->session().settings();
++	if (!_filterId
++		&& settings.manualChatOrderEnabled()
++		&& firstHistory
++		&& secondHistory
++		&& !firstHistory->folder()
++		&& !secondHistory->folder()) {
++		settings.swapManualChatOrder(
++			firstHistory->peer->id,
++			secondHistory->peer->id);
++		first.entry()->updateChatListSortPosition();
++		second.entry()->updateChatListSortPosition();
++		return;
++	}
+ 	row->key().entry()->owner().reorderTwoPinnedChats(
+ 		_filterId,
+-		row->key(),
+-		(*swapPinnedIndexWith)->key());
++		first,
++		second);
+ }
+ 
+ void IndexedList::peerNameChanged(
+diff --git a/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp b/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp
+index 59ad1a4..7f5e02b 100644
+--- a/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp
++++ b/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp
+@@ -138,12 +138,13 @@ constexpr auto kPreviewPostsLimit = 3;
+ 
+ [[nodiscard]] int PinnedDialogsCount(
+ 		FilterId filterId,
+-		not_null<Dialogs::IndexedList*> list) {
++		not_null<Dialogs::IndexedList*> list,
++		bool manualOrder) {
+ 	auto result = 0;
+ 	for (const auto &row : *list) {
+ 		if (row->entry()->fixedOnTopIndex()) {
+ 			continue;
+-		} else if (!row->entry()->isPinnedDialog(filterId)) {
++		} else if (!manualOrder && !row->entry()->isPinnedDialog(filterId)) {
+ 			break;
+ 		}
+ 		++result;
+@@ -2637,6 +2638,64 @@ const std::vector<Key> &InnerWidget::pinnedChatsOrder() const {
+ 		: owner->pinnedChatsOrder(_openedFolder);
+ }
+ 
++bool InnerWidget::manualOrderAvailable() const {
++	return (_state == WidgetState::Default)
++		&& !_savedSublists
++		&& !_openedForum
++		&& !_openedCommunity
++		&& !_openedFolder
++		&& !_filterId;
++}
++
++void InnerWidget::enableManualOrder() {
++	auto &settings = session().settings();
++	if (!manualOrderAvailable()) {
++		return;
++	}
++	auto order = settings.manualChatOrder();
++	auto keys = std::vector<Key>();
++	auto changed = !settings.manualChatOrderEnabled();
++	order.reserve(order.size() + _shownList->size());
++	keys.reserve(_shownList->size());
++	for (const auto &row : *_shownList) {
++		if (row->entry()->fixedOnTopIndex()) {
++			continue;
++		}
++		if (const auto peer = row->key().peer()) {
++			keys.push_back(row->key());
++			if (!settings.manualChatOrderIndex(peer->id)) {
++				order.push_back(peer->id);
++				changed = true;
++			}
++		}
++	}
++	if (!changed) {
++		return;
++	}
++	settings.setManualChatOrder(std::move(order));
++	for (const auto key : keys) {
++		key.entry()->updateChatListSortPosition();
++	}
++}
++
++void InnerWidget::resetManualOrder() {
++	auto &settings = session().settings();
++	if (!settings.manualChatOrderEnabled()) {
++		return;
++	}
++	auto keys = std::vector<Key>();
++	keys.reserve(_shownList->size());
++	for (const auto &row : *_shownList) {
++		keys.push_back(row->key());
++	}
++	settings.clearManualChatOrder();
++	for (const auto key : keys) {
++		key.entry()->updateChatListSortPosition();
++	}
++	session().saveSettingsDelayed();
++	refresh();
++}
++
+ void InnerWidget::checkReorderPinnedStart(QPoint localPosition) {
+ 	if (!_pressed
+ 		|| _dragging
+@@ -2661,14 +2720,17 @@ void InnerWidget::startReorderPinned(QPoint localPosition) {
+ 	Expects(_dragging != nullptr);
+ 
+ 	cancelChatPreview();
++	enableManualOrder();
+ 	if (updateReorderIndexGetCount() < 2) {
+ 		_dragging = nullptr;
+-	} else {
++	} else if (!manualOrderAvailable()) {
+ 		const auto &order = pinnedChatsOrder();
+ 		_pinnedOnDragStart = base::flat_set<Key>{
+ 			order.begin(),
+ 			order.end()
+ 		};
++	}
++	if (_dragging) {
+ 		_pinnedRows[_draggingIndex].yadd = anim::value(0, localPosition.y() - _dragStart.y());
+ 		_pinnedRows[_draggingIndex].animStartTime = crl::now();
+ 		_pinnedShiftAnimation.start();
+@@ -2676,14 +2738,16 @@ void InnerWidget::startReorderPinned(QPoint localPosition) {
+ }
+ 
+ int InnerWidget::countPinnedIndex(Row *ofRow) {
+-	if (!ofRow || !ofRow->entry()->isPinnedDialog(_filterId)) {
++	const auto manual = manualOrderAvailable();
++	if (!ofRow || (!manual && !ofRow->entry()->isPinnedDialog(_filterId))) {
+ 		return -1;
+ 	}
+ 	auto result = 0;
+ 	for (const auto &row : *_shownList) {
+ 		if (row->entry()->fixedOnTopIndex()) {
+ 			continue;
+-		} else if (!row->entry()->isPinnedDialog(_filterId)) {
++		} else if ((!manual && !row->entry()->isPinnedDialog(_filterId))
++			|| (manual && !row->key().history())) {
+ 			break;
+ 		} else if (row == ofRow) {
+ 			return result;
+@@ -2694,6 +2758,10 @@ int InnerWidget::countPinnedIndex(Row *ofRow) {
+ }
+ 
+ void InnerWidget::savePinnedOrder() {
++	if (manualOrderAvailable()) {
++		session().saveSettingsDelayed();
++		return;
++	}
+ 	if (_savedSublists && _savedSublists->parentChat()) {
+ 		return;
+ 	}
+@@ -2764,7 +2832,10 @@ int InnerWidget::updateReorderIndexGetCount() {
+ 		return 0;
+ 	}
+ 
+-	const auto count = Dialogs::PinnedDialogsCount(_filterId, _shownList);
++	const auto count = Dialogs::PinnedDialogsCount(
++		_filterId,
++		_shownList,
++		manualOrderAvailable());
+ 	Assert(index < count);
+ 	if (count < 2) {
+ 		stopReorderPinned();
+@@ -3923,6 +3994,12 @@ void InnerWidget::contextMenuEvent(QContextMenuEvent *e) {
+ 				.filterId = _filterId,
+ 			},
+ 			addAction);
++		if (manualOrderAvailable()
++			&& session().settings().manualChatOrderEnabled()) {
++			_menu->addAction(
++				tr::lng_context_use_automatic_order(tr::now),
++				[=] { resetManualOrder(); });
++		}
+ 	}
+ 	QObject::connect(_menu.get(), &QObject::destroyed, [=] {
+ 		if (_menuRow.key) {
+@@ -6202,7 +6279,9 @@ void InnerWidget::setupShortcuts() {
+ 				)->indexed();
+ 				const auto count = Dialogs::PinnedDialogsCount(
+ 					_filterId,
+-					list);
++					list,
++					manualOrderAvailable()
++						&& session().settings().manualChatOrderEnabled());
+ 				if (index >= count) {
+ 					return false;
+ 				}
+diff --git a/Telegram/SourceFiles/dialogs/dialogs_inner_widget.h b/Telegram/SourceFiles/dialogs/dialogs_inner_widget.h
+index dc5b2f7..13e62f6 100644
+--- a/Telegram/SourceFiles/dialogs/dialogs_inner_widget.h
++++ b/Telegram/SourceFiles/dialogs/dialogs_inner_widget.h
+@@ -590,6 +590,9 @@ private:
+ 	[[nodiscard]] RowDescriptor computeChatPreviewRow() const;
+ 
+ 	[[nodiscard]] const std::vector<Key> &pinnedChatsOrder() const;
++	[[nodiscard]] bool manualOrderAvailable() const;
++	void enableManualOrder();
++	void resetManualOrder();
+ 	void checkReorderPinnedStart(QPoint localPosition);
+ 	void startReorderPinned(QPoint localPosition);
+ 	int updateReorderIndexGetCount();
+diff --git a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
+index a149eae..4e40f6a 100644
+--- a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
++++ b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
+@@ -112,6 +112,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ 
+ #include <QtGui/QGuiApplication>
+ #include <QtGui/QClipboard>
++#include <QtTextToSpeech/QTextToSpeech>
+ 
+ namespace HistoryView {
+ namespace {
+@@ -120,6 +121,13 @@ constexpr auto kRescheduleLimit = 20;
+ constexpr auto kTagNameLimit = 12;
+ constexpr auto kPublicPostLinkToastDuration = 4 * crl::time(1000);
+ 
++void ReadAloud(const QString &text) {
++	// ponytail: one process-wide speaker; add independent queues only if concurrent reading becomes useful.
++	static const auto speech = std::make_unique<QTextToSpeech>();
++	speech->stop();
++	speech->say(text);
++}
++
+ bool HasEditMessageAction(
+ 		const ContextMenuRequest &request,
+ 		not_null<ListWidget*> list) {
+@@ -1570,6 +1578,19 @@ void FillContextMenuItems(
+ 						}
+ 					}
+ 				}, &st::menuIconCopy);
++				result->addAction(tr::lng_context_read_aloud(tr::now), [=] {
++					if (const auto item = owner->message(itemId)) {
++						const auto text = [&] {
++							if (asGroup) {
++								if (const auto group = owner->groups().find(item)) {
++									return HistoryGroupText(group).expanded;
++								}
++							}
++							return HistoryItemText(item).expanded;
++						}();
++						ReadAloud(text);
++					}
++				}, &st::menuIconSoundOn);
+ 			}
+ 
+ 			const auto translate = mediaHasTextForCopy
+diff --git a/Telegram/SourceFiles/main/main_session_settings.cpp b/Telegram/SourceFiles/main/main_session_settings.cpp
+index 7597c5d..6f6ce5d 100644
+--- a/Telegram/SourceFiles/main/main_session_settings.cpp
++++ b/Telegram/SourceFiles/main/main_session_settings.cpp
+@@ -95,6 +95,8 @@ QByteArray SessionSettings::serialize() const {
+ 	for (const auto &id : _extraFavoriteReactions) {
+ 		size += sizeof(quint64) + Serialize::stringSize(id.emoji());
+ 	}
++	size += sizeof(qint32) // _manualChatOrder size
++		+ _manualChatOrder.size() * sizeof(quint64);
+ 
+ 	auto result = QByteArray();
+ 	result.reserve(size);
+@@ -187,6 +189,10 @@ QByteArray SessionSettings::serialize() const {
+ 		for (const auto &id : _extraFavoriteReactions) {
+ 			stream << quint64(id.custom()) << id.emoji();
+ 		}
++		stream << qint32(_manualChatOrder.size());
++		for (const auto &peerId : _manualChatOrder) {
++			stream << SerializePeerId(peerId);
++		}
+ 	}
+ 
+ 	Ensures(result.size() == size);
+@@ -263,6 +269,7 @@ void SessionSettings::addFromSerialized(const QByteArray &serialized) {
+ 	qint32 disableSharingBoxShowsCount = 0;
+ 	qint32 phoneNumberHidden = 0;
+ 	std::vector<Data::ReactionId> extraFavoriteReactions;
++	std::vector<PeerId> manualChatOrder;
+ 
+ 	stream >> versionTag;
+ 	if (versionTag == kVersionTag) {
+@@ -745,6 +752,24 @@ void SessionSettings::addFromSerialized(const QByteArray &serialized) {
+ 			}
+ 		}
+ 	}
++	if (!stream.atEnd()) {
++		auto count = qint32(0);
++		stream >> count;
++		if (stream.status() == QDataStream::Ok && count >= 0) {
++			manualChatOrder.reserve(count);
++			for (auto i = 0; i != count; ++i) {
++				auto peerId = quint64();
++				stream >> peerId;
++				if (stream.status() != QDataStream::Ok) {
++					LOG(("App Error: "
++						"Bad data for SessionSettings::addFromSerialized()"
++						"with manualChatOrder"));
++					return;
++				}
++				manualChatOrder.push_back(DeserializePeerId(peerId));
++			}
++		}
++	}
+ 	if (stream.status() != QDataStream::Ok) {
+ 		LOG(("App Error: "
+ 			"Bad data for SessionSettings::addFromSerialized()"));
+@@ -811,6 +836,7 @@ void SessionSettings::addFromSerialized(const QByteArray &serialized) {
+ 	_disableSharingBoxShowsCount = disableSharingBoxShowsCount;
+ 	_phoneNumberHidden = (phoneNumberHidden == 1);
+ 	_extraFavoriteReactions = std::move(extraFavoriteReactions);
++	setManualChatOrder(std::move(manualChatOrder));
+ 
+ 	if (version < 2) {
+ 		app.setLastSeenWarningSeen(appLastSeenWarningSeen == 1);
+@@ -1060,4 +1086,48 @@ auto SessionSettings::extraFavoriteReactions() const
+ 	return _extraFavoriteReactions;
+ }
+ 
++void SessionSettings::setManualChatOrder(std::vector<PeerId> order) {
++	_manualChatOrder.clear();
++	_manualChatOrderIndices.clear();
++	_manualChatOrder.reserve(order.size());
++	for (const auto peerId : order) {
++		if (!peerId || _manualChatOrderIndices.contains(peerId)) {
++			continue;
++		}
++		const auto index = int(_manualChatOrder.size()) + 1;
++		_manualChatOrder.push_back(peerId);
++		_manualChatOrderIndices.emplace(peerId, index);
++	}
++}
++
++bool SessionSettings::manualChatOrderEnabled() const {
++	return !_manualChatOrder.empty();
++}
++
++const std::vector<PeerId> &SessionSettings::manualChatOrder() const {
++	return _manualChatOrder;
++}
++
++int SessionSettings::manualChatOrderIndex(PeerId peerId) const {
++	const auto i = _manualChatOrderIndices.find(peerId);
++	return (i != end(_manualChatOrderIndices)) ? i->second : 0;
++}
++
++void SessionSettings::swapManualChatOrder(PeerId first, PeerId second) {
++	const auto firstIndex = manualChatOrderIndex(first);
++	const auto secondIndex = manualChatOrderIndex(second);
++	Expects(firstIndex > 0 && secondIndex > 0 && firstIndex != secondIndex);
++
++	std::swap(
++		_manualChatOrder[firstIndex - 1],
++		_manualChatOrder[secondIndex - 1]);
++	_manualChatOrderIndices.find(first)->second = secondIndex;
++	_manualChatOrderIndices.find(second)->second = firstIndex;
++}
++
++void SessionSettings::clearManualChatOrder() {
++	_manualChatOrder.clear();
++	_manualChatOrderIndices.clear();
++}
++
+ } // namespace Main
+diff --git a/Telegram/SourceFiles/main/main_session_settings.h b/Telegram/SourceFiles/main/main_session_settings.h
+index 3940a64..119d699 100644
+--- a/Telegram/SourceFiles/main/main_session_settings.h
++++ b/Telegram/SourceFiles/main/main_session_settings.h
+@@ -198,6 +198,13 @@ public:
+ 	[[nodiscard]] auto extraFavoriteReactions() const
+ 	-> const std::vector<Data::ReactionId> &;
+ 
++	void setManualChatOrder(std::vector<PeerId> order);
++	[[nodiscard]] bool manualChatOrderEnabled() const;
++	[[nodiscard]] const std::vector<PeerId> &manualChatOrder() const;
++	[[nodiscard]] int manualChatOrderIndex(PeerId peerId) const;
++	void swapManualChatOrder(PeerId first, PeerId second);
++	void clearManualChatOrder();
++
+ private:
+ 	static constexpr auto kDefaultSupportChatsLimitSlice = 7 * 24 * 60 * 60;
+ 	static constexpr auto kPhotoEditorHintMaxShowsCount = 5;
+@@ -251,6 +258,9 @@ private:
+ 
+ 	std::vector<Data::ReactionId> _extraFavoriteReactions;
+ 
++	std::vector<PeerId> _manualChatOrder;
++	base::flat_map<PeerId, int> _manualChatOrderIndices;
++
+ };
+ 
+ } // namespace Main
+diff --git a/Telegram/build/prepare/prepare.py b/Telegram/build/prepare/prepare.py
+index 99d12a9..98959fa 100644
+--- a/Telegram/build/prepare/prepare.py
++++ b/Telegram/build/prepare/prepare.py
+@@ -620,6 +620,8 @@ mac:
+ stage('openssl3', """
+     git clone -b openssl-3.2.1 https://github.com/openssl/openssl openssl3
+     cd openssl3
++win:
++    copy %THIRDPARTY_DIR%\\msys64\\mingw64\\bin\\nasm.exe .
+ win32:
+     perl Configure no-shared no-tests debug-VC-WIN32 /FS
+ win64:
+@@ -627,7 +629,7 @@ win64:
+ winarm:
+     perl Configure no-shared no-tests debug-VC-WIN64-ARM /FS
+ win:
+-    jom -j%NUMBER_OF_PROCESSORS% build_libs
++    nmake build_libs
+     mkdir out.dbg
+     move libcrypto.lib out.dbg
+     move libssl.lib out.dbg
+@@ -643,7 +645,7 @@ win64_release:
+ winarm_release:
+     perl Configure no-shared no-tests VC-WIN64-ARM /FS /Gs4096
+ win_release:
+-    jom -j%NUMBER_OF_PROCESSORS% build_libs
++    nmake build_libs
+     mkdir out
+     move libcrypto.lib out
+     move libssl.lib out
+@@ -930,8 +932,8 @@ stage('libwebp', """
+     git clone -b v1.6.0 https://github.com/webmproject/libwebp.git
+     cd libwebp
+ win:
+-    nmake /f Makefile.vc CFG=debug-static OBJDIR=out RTLIBCFG=static all
+-    nmake /f Makefile.vc CFG=release-static OBJDIR=out RTLIBCFG=static all
++    nmake /f Makefile.vc ARCH=$X8664 CFG=debug-static OBJDIR=out RTLIBCFG=static all
++    nmake /f Makefile.vc ARCH=$X8664 CFG=release-static OBJDIR=out RTLIBCFG=static all
+     copy out\\release-static\\$X8664\\lib\\libwebp.lib out\\release-static\\$X8664\\lib\\webp.lib
+     copy out\\release-static\\$X8664\\lib\\libwebpdemux.lib out\\release-static\\$X8664\\lib\\webpdemux.lib
+     copy out\\release-static\\$X8664\\lib\\libwebpmux.lib out\\release-static\\$X8664\\lib\\webpmux.lib
+@@ -1076,6 +1078,7 @@ depends:patches/libvpx/*.patch
+     git checkout v1.14.1
+ win:
+     for /r %%i in (..\\patches\\libvpx\\*) do git apply %%i
++    %THIRDPARTY_DIR%\\msys64\\usr\\bin\\sed.exe -i 's/ -gcv8//g' build/make/gen_msvs_vcxproj.sh
+ 
+     SET PATH=%THIRDPARTY_DIR%\\msys64\\usr\\bin;%PATH%
+     SET CHERE_INVOKING=enabled_from_arguments
+@@ -1425,9 +1428,6 @@ depends:python/Scripts/activate.bat
+     ninja -C out/Debug%FolderPostfix% common crash_generation_client exception_handler
+ release:
+     ninja -C out/Release%FolderPostfix% common crash_generation_client exception_handler
+-    cd tools\\windows\\dump_syms
+-    gyp dump_syms.gyp --format=msvs
+-    msbuild -m dump_syms.vcxproj /property:Configuration=Release /property:Platform="x64" %ToolsetProp%
+ win:
+     deactivate
+ mac:
+@@ -1521,7 +1521,7 @@ release:
+     stage('qt_' + qt, """
+     git clone -b v$QT-lts-lgpl https://github.com/qt/qt5.git qt_$QT
+     cd qt_$QT
+-    git submodule update --init --recursive --progress qtbase qtimageformats qtsvg
++    git submodule update --init --recursive --progress qtbase qtimageformats qtspeech qtsvg
+ depends:patches/qtbase_""" + qt + """/*.patch
+ win:
+     cd qtbase
+@@ -1584,13 +1584,15 @@ win:
+     rem build is incremental, so simply retrying picks up where it stopped.
+     jom -j%NUMBER_OF_PROCESSORS% || jom -j%NUMBER_OF_PROCESSORS%
+     jom -j%NUMBER_OF_PROCESSORS% install
++    mklink /H "%LIBS_DIR%\Qt-%QT%\lib\libEGL.lib" "%ANGLE_LIBS_DIR%\Release\tg_angle.lib"
++    mklink /H "%LIBS_DIR%\Qt-%QT%\lib\libGLESv2.lib" "%ANGLE_LIBS_DIR%\Release\tg_angle.lib"
+ """)
+ else: # qt > '6'
+     branch = 'v$QT' + ('-lts-lgpl' if qt.startswith('6.2.') else '')
+     stage('qt_' + qt, """
+     git clone -b """ + branch + """ https://github.com/qt/qt5.git qt_$QT
+     cd qt_$QT
+-    git submodule update --init --recursive --progress qtbase qtimageformats qtshadertools qtsvg
++    git submodule update --init --recursive --progress qtbase qtimageformats qtshadertools qtspeech qtsvg
+ depends:patches/qtbase_""" + qt + """/*.patch
+ mac:
+     if [ -d "../patches/qt6_highsierra" ]; then
+@@ -1827,7 +1829,7 @@ win:
+         -Dprotobuf_BUILD_TESTS=OFF ^
+         -Dprotobuf_BUILD_PROTOBUF_BINARIES=ON ^
+         -Dprotobuf_BUILD_LIBPROTOC=ON ^
+-        -Dprotobuf_WITH_ZLIB_DEFAULT=OFF ^
++        -Dprotobuf_WITH_ZLIB=OFF ^
+         -Dprotobuf_DEBUG_POSTFIX=""
+     cmake --build . --config Release
+     cmake --build . --config Debug

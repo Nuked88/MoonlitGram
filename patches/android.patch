@@ -1,0 +1,722 @@
+diff --git a/app/src/main/AndroidManifest.xml b/app/src/main/AndroidManifest.xml
+index 0c4eba1..8ef270d 100644
+--- a/app/src/main/AndroidManifest.xml
++++ b/app/src/main/AndroidManifest.xml
+@@ -123,6 +123,9 @@
+       <action android:name="android.intent.action.VIEW" />
+       <data android:scheme="*" />
+     </intent>
++    <intent>
++      <action android:name="android.intent.action.TTS_SERVICE" />
++    </intent>
+   </queries>
+ 
+   <application
+@@ -457,4 +460,4 @@
+       android:name="com.google.android.gms.car.application"
+       android:resource="@xml/automotive_app_desc"/>
+   </application>
+-</manifest>
+\ No newline at end of file
++</manifest>
+diff --git a/app/src/main/java/org/thunderdog/challegram/component/chat/MessageView.java b/app/src/main/java/org/thunderdog/challegram/component/chat/MessageView.java
+index f130fc7..31f1338 100644
+--- a/app/src/main/java/org/thunderdog/challegram/component/chat/MessageView.java
++++ b/app/src/main/java/org/thunderdog/challegram/component/chat/MessageView.java
+@@ -892,6 +892,10 @@ public class MessageView extends SparseDrawableView implements Destroyable, Draw
+         strings.append(R.string.Copy);
+       }
+       icons.append(R.drawable.baseline_content_copy_24);
++
++      ids.append(R.id.btn_messageReadAloud);
++      strings.append(R.string.ReadAloud);
++      icons.append(R.drawable.baseline_volume_up_24);
+     }
+ 
+     if (!isMore && msg.isTranslated()) {
+diff --git a/app/src/main/java/org/thunderdog/challegram/component/dialogs/ChatsAdapter.java b/app/src/main/java/org/thunderdog/challegram/component/dialogs/ChatsAdapter.java
+index 952634d..4d7ef06 100644
+--- a/app/src/main/java/org/thunderdog/challegram/component/dialogs/ChatsAdapter.java
++++ b/app/src/main/java/org/thunderdog/challegram/component/dialogs/ChatsAdapter.java
+@@ -31,6 +31,7 @@ import org.thunderdog.challegram.core.Lang;
+ import org.thunderdog.challegram.data.TGChat;
+ import org.thunderdog.challegram.telegram.Tdlib;
+ import org.thunderdog.challegram.ui.ChatsController;
++import org.thunderdog.challegram.unsorted.Settings;
+ import org.thunderdog.challegram.v.ChatsRecyclerView;
+ import org.thunderdog.challegram.widget.SuggestedChatsView;
+ 
+@@ -39,7 +40,9 @@ import java.lang.annotation.RetentionPolicy;
+ import java.util.ArrayList;
+ import java.util.Arrays;
+ import java.util.Comparator;
++import java.util.HashMap;
+ import java.util.HashSet;
++import java.util.Map;
+ import java.util.Set;
+ 
+ import me.vkryl.core.ArrayUtils;
+@@ -52,6 +55,8 @@ public class ChatsAdapter extends RecyclerView.Adapter<ChatsViewHolder> {
+   private final ChatsController context;
+ 
+   private final ArrayList<TGChat> chats;
++  private final String localOrderKey;
++  private long[] localChatOrder;
+   private int totalRes = R.string.xChats;
+ 
+   private final LinearLayoutManager layoutManager;
+@@ -60,6 +65,10 @@ public class ChatsAdapter extends RecyclerView.Adapter<ChatsViewHolder> {
+     this.context = context;
+     this.layoutManager = layoutManager;
+     this.chats = new ArrayList<>();
++    this.localOrderKey = context.chatList().getConstructor() == TdApi.ChatListMain.CONSTRUCTOR
++      ? "telefax_chat_order_" + context.tdlib().accountId()
++      : null;
++    this.localChatOrder = localOrderKey != null ? Settings.instance().getLongArray(localOrderKey) : null;
+   }
+ 
+   public void checkChatListMode () {
+@@ -187,7 +196,7 @@ public class ChatsAdapter extends RecyclerView.Adapter<ChatsViewHolder> {
+       case VIEW_TYPE_CHAT: {
+         TGChat currentChat = getChatByItemPosition(position);
+         TGChat nextChat = getChatByItemPosition(position + 1);
+-        holder.setChat(currentChat, false, nextChat != null && currentChat.isPinnedOrSpecial() && !nextChat.isPinnedOrSpecial(), context.isChatSelected(currentChat));
++        holder.setChat(currentChat, false, needsHeaderSeparator(currentChat, nextChat), context.isChatSelected(currentChat));
+         break;
+       }
+       case VIEW_TYPE_INFO: {
+@@ -395,6 +404,12 @@ public class ChatsAdapter extends RecyclerView.Adapter<ChatsViewHolder> {
+       }
+     }
+     if (addedItemCount > 0) {
++      if (isLocalOrderEnabled()) {
++        sortLocally();
++        notifyDataSetChanged();
++        invalidateAttachedItemDecorations();
++        return;
++      }
+       int positionStart = getItemPositionByChatIndex(atIndex);
+       notifyItemRangeInserted(positionStart, addedItemCount);
+       if (firstAddedItem != null && lastChat != null && lastChat.isPinnedOrSpecial() != firstAddedItem.isPinnedOrSpecial()) {
+@@ -549,17 +564,24 @@ public class ChatsAdapter extends RecyclerView.Adapter<ChatsViewHolder> {
+     return !context.isFiltered() && getHeaderChatCount(false, null) >= 2;
+   }
+ 
++  public boolean isLocalOrderEnabled () {
++    return localChatOrder != null && localChatOrder.length > 0;
++  }
++
++  public boolean canDragChat (@Nullable TGChat chat) {
++    return localOrderKey != null && !context.isFiltered() && chats.size() >= 2
++      && chat != null && !chat.isArchive() && chat.getSource() == null;
++  }
++
+   public int getPinnedChatCount (boolean secret) {
+     int count = 0;
+     for (TGChat chat : chats) {
+       if (chat.isPinned()) {
+         if (secret == chat.isSecretChat())
+           count++;
+-        continue;
+       }
+-      if (chat.isArchive() || chat.isPinnedOrSpecial())
+-        continue;
+-      break;
++      if (!isLocalOrderEnabled() && !chat.isPinned() && !chat.isArchive() && !chat.isPinnedOrSpecial())
++        break;
+     }
+     return count;
+   }
+@@ -567,7 +589,7 @@ public class ChatsAdapter extends RecyclerView.Adapter<ChatsViewHolder> {
+   public int getHeaderChatCount (boolean includeSponsor, @Nullable ArrayList<Long> pinnedChatIds) {
+     int count = 0;
+     for (TGChat chat : chats) {
+-      if (chat.isArchive() || chat.isPinnedOrSpecial()) {
++      if (chat.isArchive() || (isLocalOrderEnabled() ? chat.getSource() != null : chat.isPinnedOrSpecial())) {
+         count++;
+         if (chat.isPinned() && pinnedChatIds != null)
+           pinnedChatIds.add(chat.getChatId());
+@@ -593,7 +615,40 @@ public class ChatsAdapter extends RecyclerView.Adapter<ChatsViewHolder> {
+     context.tdlib().send(new TdApi.SetPinnedChats(context.chatList(), ArrayUtils.asArray(chatIds)), context.tdlib().typedOkHandler());
+   }
+ 
+-  public void savePinnedChats () { }
++  public boolean moveLocalChat (int fromPosition, int toPosition) {
++    TGChat fromChat = getChatByItemPosition(fromPosition);
++    TGChat toChat = getChatByItemPosition(toPosition);
++    if (!canDragChat(fromChat) || !canDragChat(toChat)) {
++      return false;
++    }
++    int fromIndex = getChatIndexByItemPosition(fromPosition);
++    int toIndex = getChatIndexByItemPosition(toPosition);
++    if (fromIndex == toIndex) {
++      return false;
++    }
++    ArrayUtils.move(chats, fromIndex, toIndex);
++    localChatOrder = orderedChatIds();
++    notifyItemMoved(fromPosition, toPosition);
++    return true;
++  }
++
++  public void saveLocalChatOrder () {
++    if (localOrderKey != null && isLocalOrderEnabled()) {
++      localChatOrder = orderedChatIds();
++      Settings.instance().putLongArray(localOrderKey, localChatOrder);
++    }
++  }
++
++  public void clearLocalChatOrder () {
++    if (localOrderKey == null || !isLocalOrderEnabled()) {
++      return;
++    }
++    Settings.instance().remove(localOrderKey);
++    localChatOrder = null;
++    chats.sort(CHAT_COMPARATOR);
++    notifyDataSetChanged();
++    invalidateAttachedItemDecorations();
++  }
+ 
+   public int refreshLastMessage (long chatId, long messageId, boolean needRebuild) {
+     int index = indexOfChat(chatId);
+@@ -651,11 +706,11 @@ public class ChatsAdapter extends RecyclerView.Adapter<ChatsViewHolder> {
+   }
+ 
+   private boolean needShadowDecoration (TGChat a, TGChat b) {
+-    return a != null && b != null && (a.isArchive() != b.isArchive() || a.isPinnedOrSpecial() != b.isPinnedOrSpecial());
++    return a != null && b != null && needsHeaderSeparator(a, b);
+   }
+ 
+   public int removeChatById (TdApi.Chat chat, int fromIndex, Tdlib.ChatChange changeInfo) {
+-    final int chatIndex = hasArchive ? fromIndex + 1 : fromIndex;
++    final int chatIndex = isLocalOrderEnabled() ? indexOfChat(chat.id) : hasArchive ? fromIndex + 1 : fromIndex;
+     if (chatIndex != -1) {
+       TGChat removedChat = removeChat(chatIndex);
+       if (removedChat.getChatId() != chat.id)
+@@ -678,6 +733,17 @@ public class ChatsAdapter extends RecyclerView.Adapter<ChatsViewHolder> {
+   }
+ 
+   public int moveChat (TdApi.Chat chat, int fromIndex, int toIndex, Tdlib.ChatChange changeInfo) {
++    if (isLocalOrderEnabled()) {
++      int chatIndex = indexOfChat(chat.id);
++      if (chatIndex == -1) {
++        return 0;
++      }
++      TGChat parsedChat = chats.get(chatIndex);
++      parsedChat.updateChatPosition(chat.id, changeInfo.position, changeInfo.sourceChanged(), changeInfo.pinStateChanged());
++      sortLocally();
++      notifyDataSetChanged();
++      return ORDER_REMAIN_SCROLL | (changeInfo.metadataChanged() ? ORDER_INVALIDATE_DECORATIONS : 0);
++    }
+     TGChat parsedChat;
+     if (hasArchive) {
+       fromIndex++;
+@@ -710,6 +776,15 @@ public class ChatsAdapter extends RecyclerView.Adapter<ChatsViewHolder> {
+ 
+   public int addChat (TdApi.Chat chat, int atIndex, Tdlib.ChatChange changeInfo) {
+     TGChat newChat = new TGChat(context.getParentOrSelf(), context.chatList(), chat, false);
++    if (isLocalOrderEnabled()) {
++      newChat.makeMeasures();
++      addChat(-1, newChat);
++      sortLocally();
++      notifyDataSetChanged();
++      notifyItemChanged(getInfoItemPosition());
++      context.checkListState();
++      return ORDER_REMAIN_SCROLL | ORDER_INVALIDATE_DECORATIONS;
++    }
+     int index = hasArchive ? atIndex + 1 : atIndex;
+     newChat.makeMeasures();
+     int flags = changeInfo.metadataChanged() ? ORDER_INVALIDATE_DECORATIONS : 0;
+@@ -721,7 +796,7 @@ public class ChatsAdapter extends RecyclerView.Adapter<ChatsViewHolder> {
+   }
+ 
+   public int updateChat (TdApi.Chat chat, int index, Tdlib.ChatChange changeInfo) {
+-    final int chatIndex = hasArchive ? index + 1 : index;
++    final int chatIndex = isLocalOrderEnabled() ? indexOfChat(chat.id) : hasArchive ? index + 1 : index;
+     TGChat parsedChat = chats.get(chatIndex);
+     if (parsedChat.getChatId() != chat.id)
+       throw new IllegalStateException();
+@@ -729,6 +804,58 @@ public class ChatsAdapter extends RecyclerView.Adapter<ChatsViewHolder> {
+     return changeInfo.metadataChanged() ? ORDER_INVALIDATE_DECORATIONS : 0;
+   }
+ 
++  public boolean needsHeaderSeparator (@Nullable TGChat current, @Nullable TGChat next) {
++    if (current == null || next == null) {
++      return false;
++    }
++    return isLocalOrderEnabled()
++      ? current.isArchive() != next.isArchive() || (current.getSource() == null) != (next.getSource() == null)
++      : current.isPinnedOrSpecial() && !next.isPinnedOrSpecial();
++  }
++
++  private void sortLocally () {
++    if (!isLocalOrderEnabled()) {
++      return;
++    }
++    Map<Long, Integer> ranks = new HashMap<>(localChatOrder.length);
++    for (int i = 0; i < localChatOrder.length; i++) {
++      ranks.put(localChatOrder[i], i);
++    }
++    chats.sort((a, b) -> {
++      if (a.isArchive() != b.isArchive()) {
++        return a.isArchive() ? -1 : 1;
++      }
++      if ((a.getSource() == null) != (b.getSource() == null)) {
++        return a.getSource() != null ? -1 : 1;
++      }
++      Integer rankA = ranks.get(a.getChatId());
++      Integer rankB = ranks.get(b.getChatId());
++      if (rankA != null || rankB != null) {
++        return rankA == null ? 1 : rankB == null ? -1 : Integer.compare(rankA, rankB);
++      }
++      return CHAT_COMPARATOR.compare(a, b);
++    });
++  }
++
++  private long[] orderedChatIds () {
++    ArrayList<Long> result = new ArrayList<>(chats.size());
++    Set<Long> included = new HashSet<>(chats.size());
++    for (TGChat chat : chats) {
++      if (!chat.isArchive() && chat.getSource() == null) {
++        result.add(chat.getChatId());
++        included.add(chat.getChatId());
++      }
++    }
++    if (localChatOrder != null) {
++      for (long chatId : localChatOrder) {
++        if (included.add(chatId)) {
++          result.add(chatId);
++        }
++      }
++    }
++    return ArrayUtils.asArray(result);
++  }
++
+   public int updateChatPhoto (long chatId, TdApi.ChatPhotoInfo photo) {
+     int index = indexOfChat(chatId);
+     if (index != -1 && chats.get(index).updateChatPhoto(chatId, photo)) {
+diff --git a/app/src/main/java/org/thunderdog/challegram/tool/UI.java b/app/src/main/java/org/thunderdog/challegram/tool/UI.java
+index 1ad8c9b..f27c9f0 100644
+--- a/app/src/main/java/org/thunderdog/challegram/tool/UI.java
++++ b/app/src/main/java/org/thunderdog/challegram/tool/UI.java
+@@ -26,6 +26,7 @@ import android.os.CancellationSignal;
+ import android.os.Handler;
+ import android.os.LocaleList;
+ import android.os.Looper;
++import android.speech.tts.TextToSpeech;
+ import android.text.format.DateFormat;
+ import android.view.View;
+ import android.view.Window;
+@@ -97,6 +98,9 @@ public class UI {
+   private static WeakReference<BaseActivity> uiContext;
+   private static UIHandler _appHandler;
+   private static Handler _progressHandler;
++  // ponytail: one process-wide speaker; add playback queues only if concurrent reading becomes useful.
++  private static TextToSpeech textToSpeech;
++  private static String pendingSpeech;
+   private static int uiState = State.UNKNOWN;
+ 
+   private static Boolean isTablet;
+@@ -749,6 +753,43 @@ public class UI {
+     getAppHandler().copyText(text, toast);
+   }
+ 
++  public static void speakText (CharSequence text) {
++    if (text == null || text.toString().trim().isEmpty()) {
++      return;
++    }
++    execute(() -> {
++      pendingSpeech = text.toString();
++      if (textToSpeech != null) {
++        speakPendingText();
++        return;
++      }
++      textToSpeech = new TextToSpeech(getAppContext(), status -> post(() -> {
++        if (status == TextToSpeech.SUCCESS) {
++          speakPendingText();
++        } else {
++          TextToSpeech failed = textToSpeech;
++          textToSpeech = null;
++          pendingSpeech = null;
++          if (failed != null) {
++            failed.shutdown();
++          }
++          showToast(R.string.ReadAloudFailed, Toast.LENGTH_SHORT);
++        }
++      }));
++    });
++  }
++
++  private static void speakPendingText () {
++    if (textToSpeech == null || pendingSpeech == null) {
++      return;
++    }
++    String text = pendingSpeech;
++    pendingSpeech = null;
++    if (textToSpeech.speak(text, TextToSpeech.QUEUE_FLUSH, null, "message") == TextToSpeech.ERROR) {
++      showToast(R.string.ReadAloudFailed, Toast.LENGTH_SHORT);
++    }
++  }
++
+   public static void openNumber (String number) {
+     getAppHandler().openNumber(number);
+   }
+diff --git a/app/src/main/java/org/thunderdog/challegram/ui/ChatsController.java b/app/src/main/java/org/thunderdog/challegram/ui/ChatsController.java
+index a04129b..fdb473f 100644
+--- a/app/src/main/java/org/thunderdog/challegram/ui/ChatsController.java
++++ b/app/src/main/java/org/thunderdog/challegram/ui/ChatsController.java
+@@ -286,7 +286,7 @@ public class ChatsController extends TelegramViewController<ChatsController.Argu
+             int adapterPosition = parent.getChildAdapterPosition(view);
+             if (adapterPosition != RecyclerView.NO_POSITION) {
+               TGChat nextChat = context.adapter.getChatByItemPosition(adapterPosition + 1);
+-              boolean needSplit = nextChat != null && (chat.isArchive() != nextChat.isArchive() || chat.isPinnedOrSpecial() != nextChat.isPinnedOrSpecial());
++              boolean needSplit = context.adapter.needsHeaderSeparator(chat, nextChat);
+               boolean needShadowTop = adapterPosition > 0 && context.adapter.getItemViewType(adapterPosition - 1) == ChatsAdapter.VIEW_TYPE_SUGGESTED_CHATS;
+ 
+               if (needShadowTop) {
+@@ -425,7 +425,7 @@ public class ChatsController extends TelegramViewController<ChatsController.Argu
+       }
+ 
+       TGChat next = context.adapter.getChatByItemPosition(position + 1);
+-      if (next != null && (current.isArchive() != next.isArchive() || current.isPinnedOrSpecial() != next.isPinnedOrSpecial())) {
++      if (context.adapter.needsHeaderSeparator(current, next)) {
+         outRect.bottom = Screen.dp(12f);
+       } else {
+         outRect.bottom = Screen.separatorSize();
+@@ -509,7 +509,7 @@ public class ChatsController extends TelegramViewController<ChatsController.Argu
+       public int getMovementFlags (@NonNull RecyclerView recyclerView, @NonNull RecyclerView.ViewHolder viewHolder) {
+         if (viewHolder.getItemViewType() == ChatsAdapter.VIEW_TYPE_CHAT) {
+           TGChat chat = ((ChatView) viewHolder.itemView).getChat();
+-          if (chat != null && chat.isPinned() && adapter.canDragPinnedChats() && filter == null) {
++          if (adapter.canDragChat(chat) || (chat != null && chat.isPinned() && adapter.canDragPinnedChats() && filter == null)) {
+             int dragFlags = ItemTouchHelper.UP | ItemTouchHelper.DOWN;
+             return makeMovementFlags(dragFlags, 0);
+           }
+@@ -543,7 +543,7 @@ public class ChatsController extends TelegramViewController<ChatsController.Argu
+         TGChat fromChat = adapter.getChatByItemPosition(fromPosition);
+         TGChat toChat = adapter.getChatByItemPosition(toPosition);
+ 
+-        if (fromChat == null || toChat == null || !fromChat.isPinned() || !toChat.isPinned()) {
++        if (fromChat == null || toChat == null) {
+           return false;
+         }
+ 
+@@ -551,12 +551,19 @@ public class ChatsController extends TelegramViewController<ChatsController.Argu
+           dragFrom = fromPosition;
+         }
+         dragTo = toPosition;
+-        adapter.movePinnedChat(fromPosition, toPosition);
++        boolean movedLocally = adapter.isLocalOrderEnabled() || !fromChat.isPinned() || !toChat.isPinned();
++        if (movedLocally) {
++          if (!adapter.moveLocalChat(fromPosition, toPosition)) {
++            return false;
++          }
++        } else {
++          adapter.movePinnedChat(fromPosition, toPosition);
++        }
+         if (dragTooltip != null) {
+           dragTooltip.hideNow();
+         }
+ 
+-        return false;
++        return movedLocally;
+       }
+ 
+       @Override
+@@ -572,7 +579,7 @@ public class ChatsController extends TelegramViewController<ChatsController.Argu
+       public void clearView (@NonNull RecyclerView recyclerView, @NonNull RecyclerView.ViewHolder viewHolder) {
+         super.clearView(recyclerView, viewHolder);
+         if (dragFrom != -1 && dragTo != -1 && dragFrom != dragTo) {
+-          adapter.savePinnedChats();
++          adapter.saveLocalChatOrder();
+         }
+         dragFrom = dragTo = -1;
+         chatsView.setItemAnimator(null);
+@@ -2223,7 +2230,31 @@ public class ChatsController extends TelegramViewController<ChatsController.Argu
+       };
+     }
+ 
+-    return tdlib.ui().createSimpleChatActions(this, ((BaseView) v).getPreviewChatList(), ((BaseView) v).getPreviewChatId(), null, new TdApi.MessageSourceChatList(), ids, icons, strings, getSelectedChatCount() == 0, canSelectChat(chat), isChatSelected(chat), () -> selectUnselectChat(chat, true));
++    ForceTouchView.ActionListener listener = tdlib.ui().createSimpleChatActions(this, ((BaseView) v).getPreviewChatList(), ((BaseView) v).getPreviewChatId(), null, new TdApi.MessageSourceChatList(), ids, icons, strings, getSelectedChatCount() == 0, canSelectChat(chat), isChatSelected(chat), () -> selectUnselectChat(chat, true));
++    if (!adapter.isLocalOrderEnabled()) {
++      return listener;
++    }
++    ids.append(R.id.btn_resetLocalChatOrder);
++    strings.append(R.string.ResetLocalChatOrder);
++    icons.append(R.drawable.baseline_history_24);
++    return new ForceTouchView.ActionListener() {
++      @Override
++      public void onForceTouchAction (ForceTouchView.ForceTouchContext context, int actionId, Object arg) {
++        if (actionId == R.id.btn_resetLocalChatOrder) {
++          adapter.clearLocalChatOrder();
++          UI.showToast(R.string.LocalChatOrderReset, Toast.LENGTH_SHORT);
++        } else {
++          listener.onForceTouchAction(context, actionId, arg);
++        }
++      }
++
++      @Override
++      public void onAfterForceTouchAction (ForceTouchView.ForceTouchContext context, int actionId, Object arg) {
++        if (actionId != R.id.btn_resetLocalChatOrder) {
++          listener.onAfterForceTouchAction(context, actionId, arg);
++        }
++      }
++    };
+   }
+ 
+   @Override
+@@ -3157,7 +3188,7 @@ public class ChatsController extends TelegramViewController<ChatsController.Argu
+     if (!(v instanceof ChatView) || !((ChatView) v).canStartDrag(x, y))
+       return false;
+     TGChat chat = ((ChatView) v).getChat();
+-    if (chatsView != null && chat.isPinned() && adapter.canDragPinnedChats()) {
++    if (chatsView != null && (adapter.canDragChat(chat) || (chat.isPinned() && adapter.canDragPinnedChats()))) {
+       RecyclerView.ViewHolder viewHolder = chatsView.getChildViewHolder(v);
+       if (viewHolder != null) {
+         v.dropPress(x, y);
+@@ -3165,7 +3196,7 @@ public class ChatsController extends TelegramViewController<ChatsController.Argu
+         touchHelper.startDrag(viewHolder);
+         if (dragTooltip != null)
+           dragTooltip.hide(true);
+-        dragTooltip = context.tooltipManager().builder(v).controller(getParentOrSelf()).locate((targetView, outRect) -> ((ChatView) targetView).getAvatarReceiver().toRect(outRect)).show(tdlib, R.string.DragChatsHint);
++        dragTooltip = context.tooltipManager().builder(v).controller(getParentOrSelf()).locate((targetView, outRect) -> ((ChatView) targetView).getAvatarReceiver().toRect(outRect)).show(tdlib, R.string.DragAllChatsHint);
+         return true;
+       }
+     }
+diff --git a/app/src/main/java/org/thunderdog/challegram/ui/MessagesController.java b/app/src/main/java/org/thunderdog/challegram/ui/MessagesController.java
+index 2bf09a1..883c447 100644
+--- a/app/src/main/java/org/thunderdog/challegram/ui/MessagesController.java
++++ b/app/src/main/java/org/thunderdog/challegram/ui/MessagesController.java
+@@ -5778,6 +5778,26 @@ public class MessagesController extends ViewController<MessagesController.Argume
+         if (text != null)
+           UI.copyText(TD.toCopyText(text), R.string.CopiedText);
+         return true;
++      } else if (id == R.id.btn_messageReadAloud) {
++        if (!selectedMessage.canBeSaved()) {
++          context().tooltipManager().builder(itemView).show(tdlib, R.string.ChannelNoCopy).hideDelayed();
++          return false;
++        }
++        TdApi.Message message = null;
++        if (selectedMessage instanceof TGMessageMedia) {
++          long messageId = ((TGMessageMedia) selectedMessage).getCaptionMessageId();
++          message = selectedMessage.getMessage(messageId);
++        }
++        if (message == null) {
++          message = selectedMessage.getNewestMessage();
++        }
++        TdApi.FormattedText text = selectedMessage.isTranslated()
++          ? selectedMessage.getTranslatedText()
++          : Td.textOrCaption(message.content);
++        if (text != null) {
++          UI.speakText(TD.toCopyText(text));
++        }
++        return true;
+       } else if (id == R.id.btn_messageEdit) {
+         TdApi.Message message = null;
+         if (selectedMessage instanceof TGMessageMedia) {
+diff --git a/app/src/main/res/values/ids.xml b/app/src/main/res/values/ids.xml
+index 2b09bcc..20f38fe 100644
+--- a/app/src/main/res/values/ids.xml
++++ b/app/src/main/res/values/ids.xml
+@@ -1142,6 +1142,7 @@
+ 
+   <item type="id" name="btn_messageMore" />
+   <item type="id" name="btn_messageCopy" />
++  <item type="id" name="btn_messageReadAloud" />
+   <item type="id" name="btn_messageCopyLink" />
+   <item type="id" name="btn_messageReply" />
+   <item type="id" name="btn_messageReplies" />
+@@ -1406,6 +1407,7 @@
+   <item type="id" name="btn_avatarsInReactionsNever" />
+   <item type="id" name="btn_emojiPackInfoButton" />
+   <item type="id" name="btn_chatsSuggestion" />
++  <item type="id" name="btn_resetLocalChatOrder" />
+ 
+   <item type="id" name="controller_stickersAndEmoji" />
+   <item type="id" name="controller_emojiLayoutStickers" />
+@@ -1428,4 +1430,4 @@
+   <item type="id" name="btn_playback_speed_1_2" />
+   <item type="id" name="btn_playback_speed_1_5" />
+   <item type="id" name="btn_playback_speed_2_0" />
+-</resources>
+\ No newline at end of file
++</resources>
+diff --git a/app/src/main/res/values/local_strings.xml b/app/src/main/res/values/local_strings.xml
+index 086abcb..108cf2f 100644
+--- a/app/src/main/res/values/local_strings.xml
++++ b/app/src/main/res/values/local_strings.xml
+@@ -2,6 +2,11 @@
+ <resources>
+   <!-- DO NOT SYNC WITH TRANSLATIONS PLATFORM -->
+   <string name="UseExplicitDice">Use explicit dice</string>
++  <string name="ReadAloud">Read aloud</string>
++  <string name="ReadAloudFailed">Text-to-speech is unavailable.</string>
++  <string name="DragAllChatsHint">Drag to order chats on this device.</string>
++  <string name="ResetLocalChatOrder">Use automatic chat order</string>
++  <string name="LocalChatOrderReset">Automatic chat order restored.</string>
+   <string name="suggested_language_code" />
+   <string name="suggested_language_code_base" />
+   <string name="suggested_language_code_plural" />
+@@ -11,4 +16,4 @@
+ 
+   <string name="EmulatorDetectorReport_title">False-positive emulator detection warning on %1$s \`%2$s\`</string>
+   <string name="EmulatorDetectorReport_text">Hello. I use **Telegram X** on a real device, but it says I am running on an emulator.\n\n**My real device details:**\n\nName: %1$s \`%2$s\`\nProduct: \`%3$s\`\nDevice: \`%4$s\`\nHardware: \`%5$s\`\n\n**The app version I am using:**\n\n%6$s\n\n**Emulator detection result:** `%7$s`\n\nPlease take a look if this warning can be resolved for my device.\nThank you!</string>
+-</resources>
+\ No newline at end of file
++</resources>
+diff --git a/scripts/build-native-windows.sh b/scripts/build-native-windows.sh
+new file mode 100644
+index 0000000..0e91ada
+--- /dev/null
++++ b/scripts/build-native-windows.sh
+@@ -0,0 +1,44 @@
++#!/usr/bin/env bash
++set -e
++
++cd "$(dirname "$0")/.."
++
++if [[ -z "$ANDROID_SDK_ROOT" ]]; then
++  ANDROID_SDK_ROOT="$(cygpath -u "$LOCALAPPDATA/Android/Sdk")"
++elif [[ "$ANDROID_SDK_ROOT" != /* ]]; then
++  ANDROID_SDK_ROOT="$(cygpath -u "$ANDROID_SDK_ROOT")"
++fi
++export ANDROID_SDK_ROOT
++
++source scripts/set-env.sh
++
++MSYS_ROOT="$(cygpath -u "$(pwd)/../ThirdParty/msys64")"
++MSYS_BIN="$MSYS_ROOT/usr/bin"
++MSYS_MAKE="$MSYS_BIN/make.exe"
++MSYS_SHELL="$MSYS_BIN/bash.exe"
++NDK_BIN="$ANDROID_SDK_ROOT/ndk/$ANDROID_NDK_VERSION_PRIMARY/toolchains/llvm/prebuilt/windows-x86_64/bin"
++
++[[ -f "$MSYS_MAKE" ]] || { echo "Missing $MSYS_MAKE"; exit 1; }
++[[ -f "$MSYS_SHELL" ]] || { echo "Missing $MSYS_SHELL"; exit 1; }
++
++MSYS_MAKE_WIN="$(cygpath -m "$MSYS_MAKE")"
++MSYS_SHELL_WIN="$(cygpath -m "$MSYS_SHELL")"
++MAKE_PATH="$MSYS_BIN:$NDK_BIN:/c/Windows/System32:/c/Windows"
++
++make() {
++  "$MSYS_MAKE" \
++    "SHELL=$MSYS_SHELL_WIN" \
++    "MAKE=$MSYS_MAKE_WIN" \
++    "PATH=$MAKE_PATH" \
++    "$@"
++}
++export -f make
++export FLAVORS=latest
++export ABIS="arm64-v8a armeabi-v7a"
++
++if [[ -f local.properties ]]; then
++  source scripts/private/build-vpx-impl.sh
++  source scripts/private/build-ffmpeg-impl.sh
++else
++  source scripts/setup.sh --skip-sdk-setup
++fi
+diff --git a/scripts/private/build-ffmpeg-impl.sh b/scripts/private/build-ffmpeg-impl.sh
+index c6a3071..3fa4ae0 100755
+--- a/scripts/private/build-ffmpeg-impl.sh
++++ b/scripts/private/build-ffmpeg-impl.sh
+@@ -213,7 +213,6 @@ configure_and_build() {
+       ADDITIONAL_CONFIGURE_FLAGS=(--enable-neon --disable-x86asm)
+       OPTIMIZE_CFLAGS="-marm -march=${CPU} -mtune=cortex-a8 -mfloat-abi=softfp"
+       if [[ ${ANDROID_NDK_VERSION%%.*} -ge 23 ]]; then
+-        LD=$CC
+         LIBS_DIR="${PREBUILT}/lib64/clang/12.0.9/lib/linux"
+         validate_dir "$LIBS_DIR"
+         EXTRA_LDFLAGS="-L${LIBS_DIR} -Wl,--fix-cortex-a8"
+@@ -227,6 +226,7 @@ configure_and_build() {
+       PREFIX=./build/$FLAVOR/$PLATFORM
+       CC=$PREBUILT/bin/armv7a-linux-androideabi${ANDROID_API}-clang
+       CXX=$PREBUILT/bin/armv7a-linux-androideabi${ANDROID_API}-clang++
++      [[ ${ANDROID_NDK_VERSION%%.*} -ge 23 ]] && LD=$CC
+       AS=$CC
+     ;;
+     x86)
+@@ -237,7 +237,6 @@ configure_and_build() {
+       ADDITIONAL_CONFIGURE_FLAGS=(--disable-asm --enable-x86asm --x86asmexe="$YASM")
+       OPTIMIZE_CFLAGS="-march=$CPU"
+       if [[ ${ANDROID_NDK_VERSION%%.*} -ge 23 ]]; then
+-        LD=$CC
+         LIBS_DIR="${PREBUILT}/lib64/clang/12.0.9/lib/linux"
+         validate_dir "$LIBS_DIR"
+         EXTRA_LDFLAGS="-L${LIBS_DIR}"
+@@ -250,6 +249,7 @@ configure_and_build() {
+       PREFIX=./build/$FLAVOR/$PLATFORM
+       CC=${CROSS_PREFIX}${ANDROID_API}-clang
+       CXX=${CROSS_PREFIX}${ANDROID_API}-clang++
++      [[ ${ANDROID_NDK_VERSION%%.*} -ge 23 ]] && LD=$CC
+       AS=$CC
+     ;;
+     *)
+@@ -261,7 +261,7 @@ configure_and_build() {
+   build_one
+ }
+ 
+-for ABI in arm64-v8a x86_64 armeabi-v7a x86 ; do
++for ABI in ${ABIS:-arm64-v8a x86_64 armeabi-v7a x86} ; do
+   for FLAVOR in $FLAVORS; do
+     if [[ "$FLAVOR" != "legacy" || $ABI == "armeabi-v7a" || $ABI == "x86" ]]; then
+       echo -e "${STYLE_INFO}- ffmpeg build start: ${ABI} ${FLAVOR}${STYLE_END}"
+@@ -271,4 +271,4 @@ for ABI in arm64-v8a x86_64 armeabi-v7a x86 ; do
+   done
+ done
+ 
+-popd
+\ No newline at end of file
++popd
+diff --git a/scripts/private/build-vpx-impl.sh b/scripts/private/build-vpx-impl.sh
+index ee8abda..3819b8d 100755
+--- a/scripts/private/build-vpx-impl.sh
++++ b/scripts/private/build-vpx-impl.sh
+@@ -193,7 +193,7 @@ configure_make() {
+   make -j"$CPU_COUNT" install
+ }
+ 
+-for ABI in arm64-v8a armeabi-v7a x86_64 x86 ; do
++for ABI in ${ABIS:-arm64-v8a armeabi-v7a x86_64 x86} ; do
+   for FLAVOR in $FLAVORS; do
+     if [[ "$FLAVOR" != "legacy" || $ABI == "armeabi-v7a" || $ABI == "x86" ]]; then
+       echo -e "${STYLE_INFO}- libvpx build start: ${ABI} ${FLAVOR}${STYLE_END}"
+@@ -205,4 +205,4 @@ done
+ 
+ popd
+ 
+-echo -e "${STYLE_INFO}- libvpx build done!${STYLE_END}"
+\ No newline at end of file
++echo -e "${STYLE_INFO}- libvpx build done!${STYLE_END}"
+diff --git a/scripts/private/patch-windows-impl.sh b/scripts/private/patch-windows-impl.sh
+index d450461..1c0b536 100644
+--- a/scripts/private/patch-windows-impl.sh
++++ b/scripts/private/patch-windows-impl.sh
+@@ -1,5 +1,9 @@
+ # Patch vpx building with Windows style path
+-patch app/jni/thirdparty/libvpx/build/make/configure.sh < scripts/windows/win.vpx-configure.sh.patch
++patch app/jni/third_party/libvpx/build/make/configure.sh < scripts/windows/win.vpx-configure.sh.patch
+ # Patch vpx building by spliting -rm arguments
+-patch app/jni/thirdparty/libvpx/build/make/Makefile < scripts/windows/win.vpx-Makefile.patch
+-echo "libvpx patched to build with Windows"
+\ No newline at end of file
++patch app/jni/third_party/libvpx/build/make/Makefile < scripts/windows/win.vpx-Makefile.patch
++# Generate simple configuration constants directly; the converter corrupts this file under MSYS.
++patch app/jni/third_party/libvpx/libs.mk < scripts/windows/win.vpx-libs.mk.patch
++find app/jni/third_party/libvpx -name '*.asm' -exec sed -i 's/\x0D$//' {} +
++sed -i 's/;\\1;"/;\\$1;"/' app/jni/third_party/libvpx/build/make/gen_asm_deps.sh
++echo "libvpx patched to build with Windows"
+diff --git a/scripts/windows/win.vpx-libs.mk.patch b/scripts/windows/win.vpx-libs.mk.patch
+new file mode 100644
+index 0000000..242b9a8
+--- /dev/null
++++ b/scripts/windows/win.vpx-libs.mk.patch
+@@ -0,0 +1,11 @@
++--- vpx-libs.mk
+++++ win.vpx-libs.mk
++@@ -446,8 +446,7 @@
++ $(BUILD_PFX)vpx_config.asm: $(BUILD_PFX)vpx_config.h
++ 	@echo "    [CREATE] $@"
++ 	@LC_ALL=C grep -E "#define [A-Z0-9_]+ [01]" $< \
++-	    | awk '{print $$2 " EQU " $$3}' $(ADS2GAS) > $@
++-	@echo "        END" $(ADS2GAS) >> $@
+++	    | awk '{print ".equ " $$2 " , " $$3}' > $@
++ CLEAN-OBJS += $(BUILD_PFX)vpx_config.asm
++ endif
