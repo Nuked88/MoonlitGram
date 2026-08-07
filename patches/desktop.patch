@@ -63698,6 +63698,20 @@ index 3940a64..119d699 100644
  };
  
  } // namespace Main
+diff --git a/Telegram/SourceFiles/platform/win/integration_win.cpp b/Telegram/SourceFiles/platform/win/integration_win.cpp
+index 5e2e57d..b53e0af 100644
+--- a/Telegram/SourceFiles/platform/win/integration_win.cpp
++++ b/Telegram/SourceFiles/platform/win/integration_win.cpp
+@@ -119,7 +119,8 @@ void WindowsIntegration::refreshCustomJumpList() {
+ 		}
+ 		auto titlePropVar = PROPVARIANT();
+ 		hr = InitPropVariantFromString(
+-			tr::lng_quit_from_tray(tr::now).toStdWString().c_str(),
++			tr::lng_quit_from_tray(tr::now
++			).replace(u"Telegram"_q, u"MoonlitGram"_q).toStdWString().c_str(),
+ 			&titlePropVar);
+ 		if (SUCCEEDED(hr)) {
+ 			hr = propertyStore->SetValue(PKEY_Title, titlePropVar);
 diff --git a/Telegram/SourceFiles/platform/win/windows_app_user_model_id.cpp b/Telegram/SourceFiles/platform/win/windows_app_user_model_id.cpp
 index 3d051f4..fa135a9 100644
 --- a/Telegram/SourceFiles/platform/win/windows_app_user_model_id.cpp
@@ -63834,6 +63848,41 @@ index ea0e360..6c2af1d 100644
  }
  
  void BuildHelpSection(SectionBuilder &builder) {
+diff --git a/Telegram/SourceFiles/tray.cpp b/Telegram/SourceFiles/tray.cpp
+index f6a6214..b648dc5 100644
+--- a/Telegram/SourceFiles/tray.cpp
++++ b/Telegram/SourceFiles/tray.cpp
+@@ -18,6 +18,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ 
+ namespace Core {
+ 
++[[nodiscard]] QString RebrandTrayText(QString text) {
++	return text.replace(u"Telegram"_q, u"MoonlitGram"_q);
++}
++
+ Tray::Tray() {
+ }
+ 
+@@ -79,7 +83,7 @@ void Tray::rebuildMenu() {
+ 			_activeForTrayIconAction = Core::App().isActiveForTrayMenu();
+ 			return _activeForTrayIconAction
+ 				? tr::lng_minimize_to_tray(tr::now)
+-				: tr::lng_open_from_tray(tr::now);
++				: RebrandTrayText(tr::lng_open_from_tray(tr::now));
+ 		});
+ 
+ 		_tray.addAction(
+@@ -100,7 +104,9 @@ void Tray::rebuildMenu() {
+ 			[=] { toggleSoundNotifications(); });
+ 	}
+ 
+-	_tray.addAction(tr::lng_quit_from_tray(), [] { Core::Quit(); });
++	_tray.addAction(
++		tr::lng_quit_from_tray() | rpl::map(RebrandTrayText),
++		[] { Core::Quit(); });
+ 
+ 	TrayAccountsMenu::Fill(_tray);
+ 
 diff --git a/Telegram/SourceFiles/window/main_window.cpp b/Telegram/SourceFiles/window/main_window.cpp
 index df60162..67a4c01 100644
 --- a/Telegram/SourceFiles/window/main_window.cpp
