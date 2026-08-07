@@ -63405,7 +63405,7 @@ index 3d051f4..fa135a9 100644
  			return true;
  		}
 diff --git a/Telegram/SourceFiles/window/notifications_manager_default.cpp b/Telegram/SourceFiles/window/notifications_manager_default.cpp
-index 0c170d8..f432c2b 100644
+index 0c170d8..14ee79c 100644
 --- a/Telegram/SourceFiles/window/notifications_manager_default.cpp
 +++ b/Telegram/SourceFiles/window/notifications_manager_default.cpp
 @@ -1004,7 +1004,7 @@ void Notification::updateNotifyDisplay() {
@@ -63413,7 +63413,7 @@ index 0c170d8..f432c2b 100644
  		};
  		auto title = options.hideNameAndPhoto
 -			? TextWithEntities{ u"Telegram Desktop"_q }
-+			? TextWithEntities{ AppName.utf16() }
++			? TextWithEntities{ u"MoonlitGram"_q }
  			: reminder
  			? tr::lng_notification_reminder(tr::now, tr::marked)
  			: topicWithChat();
