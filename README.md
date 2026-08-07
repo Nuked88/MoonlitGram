@@ -1,4 +1,4 @@
-# TeleFax
+# MoonlitGram
 
 Working repository for an unofficial Telegram client with:
 
@@ -35,7 +35,7 @@ Both directories are Git submodules so upstream updates remain explicit and revi
   dragging it activates unlimited, per-account local ordering for the main
   list, folders, and archive; the context menu can restore Telegram's
   automatic order. The optimized `latestUniversalRelease` build includes
-  TeleFax's Firebase configuration and is not marked as experimental.
+  MoonlitGram's Firebase configuration and is not marked as experimental.
 - Desktop: “Read Aloud” is available from a text message's context menu and
   uses Qt TextToSpeech. Dragging any chat vertically in “All chats” activates
   the same per-account local ordering; “Use Automatic Chat Order” in a chat's
@@ -44,14 +44,15 @@ Both directories are Git submodules so upstream updates remain explicit and revi
 ## Windows installer
 
 After building `desktop/out/Release/Telegram.exe`, create the independent
-per-user TeleFax installer with:
+per-user MoonlitGram installer with:
 
 ```powershell
 .\packaging\windows\build-installer.ps1
 ```
 
-The package installs `TeleFax.exe` and keeps its data under
-`%LOCALAPPDATA%\TeleFax\Data`, separate from Telegram Desktop.
+The package installs `MoonlitGram.exe` and keeps its data under
+`%LOCALAPPDATA%\TeleFax\Data`, preserving existing sessions while remaining
+separate from Telegram Desktop.
 
 The production build must be configured locally with its own Telegram
 `api_id` and `api_hash`; never commit either credential.

@@ -5,15 +5,15 @@
   #error BinaryDir must point to the built desktop Release directory.
 #endif
 #ifndef SourceRoot
-  #error SourceRoot must point to the TeleFax repository.
+  #error SourceRoot must point to the MoonlitGram repository.
 #endif
 #ifndef OutputDir
   #error OutputDir must point to the installer output directory.
 #endif
 
-#define AppName "TeleFax"
-#define AppPublisher "TeleFax contributors"
-#define AppExeName "TeleFax.exe"
+#define AppName "MoonlitGram"
+#define AppPublisher "MoonlitGram contributors"
+#define AppExeName "MoonlitGram.exe"
 #define AppId "7E984D98-0257-4526-AF2C-0B450E24AFD4"
 
 [Setup]
@@ -26,7 +26,7 @@ AppCopyright={#AppPublisher}
 DefaultDirName={localappdata}\Programs\{#AppName}
 DefaultGroupName={#AppName}
 OutputDir={#OutputDir}
-OutputBaseFilename=TeleFaxSetup-{#AppVersion}-x64
+OutputBaseFilename=MoonlitGramSetup-{#AppVersion}-x64
 Compression=lzma2/max
 SolidCompression=yes
 PrivilegesRequired=lowest
@@ -53,6 +53,9 @@ Source: "{#BinaryDir}\Telegram.exe"; DestDir: "{app}"; DestName: "{#AppExeName}"
 Source: "{#BinaryDir}\modules\x64\d3d\d3dcompiler_47.dll"; DestDir: "{app}\modules\x64\d3d"; Flags: ignoreversion skipifsourcedoesntexist
 Source: "{#SourceRoot}\desktop\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
 Source: "{#SourceRoot}\desktop\LEGAL"; DestDir: "{app}"; DestName: "LEGAL.txt"; Flags: ignoreversion
+
+[InstallDelete]
+Type: files; Name: "{app}\TeleFax.exe"
 
 [Icons]
 Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExeName}"; Parameters: "-workdir ""{localappdata}\TeleFax\Data"""

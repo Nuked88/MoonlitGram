@@ -62,7 +62,7 @@ jobs:
       - name: Checkout Android sources
         run: git submodule update --init --depth=1 --recursive android
 
-      - name: Apply TeleFax changes
+      - name: Apply MoonlitGram changes
         run: git -C android apply ../patches/android.patch
 
       - uses: actions/setup-java@v4
@@ -105,7 +105,7 @@ jobs:
           cat > android/local.properties <<EOF
           sdk.dir=$ANDROID_HOME
           app.id=com.telefax.client
-          app.name=TeleFax
+          app.name=MoonlitGram
           telegram.api_id=$TELEGRAM_API_ID
           telegram.api_hash=$TELEGRAM_API_HASH
           EOF
@@ -142,7 +142,7 @@ jobs:
           APK="$(find android/app/build/outputs/apk/latestUniversal/release -name '*.apk' -print -quit)"
           test -n "$APK"
           mkdir -p dist/android
-          OUTPUT="dist/android/TeleFax-${VERSION}-universal-release.apk"
+          OUTPUT="dist/android/MoonlitGram-${VERSION}-universal-release.apk"
           cp "$APK" "$OUTPUT"
           APKSIGNER="$ANDROID_HOME/build-tools/37.0.0/apksigner"
           "$APKSIGNER" sign \
@@ -158,7 +158,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: TeleFax-Android-${{ needs.metadata.outputs.version }}
+          name: MoonlitGram-Android-${{ needs.metadata.outputs.version }}
           path: dist/android/*
           retention-days: 3
           compression-level: 0
@@ -182,7 +182,7 @@ jobs:
           git config --global core.longpaths true
           git submodule update --init --depth=1 --recursive desktop
 
-      - name: Apply TeleFax changes
+      - name: Apply MoonlitGram changes
         run: git -C desktop apply ..\patches\desktop.patch
 
       - name: Prepare directories
@@ -302,7 +302,7 @@ jobs:
           VERSION: ${{ needs.metadata.outputs.version }}
         run: |
           .\packaging\windows\build-installer.ps1 -Version $env:VERSION
-          $installer = "dist\windows\TeleFaxSetup-$env:VERSION-x64.exe"
+          $installer = "dist\windows\MoonlitGramSetup-$env:VERSION-x64.exe"
           if (-not (Test-Path -LiteralPath $installer)) {
             throw "Installer was not generated."
           }
@@ -315,7 +315,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: TeleFax-Windows-${{ needs.metadata.outputs.version }}
+          name: MoonlitGram-Windows-${{ needs.metadata.outputs.version }}
           path: dist/windows/*
           retention-days: 3
           compression-level: 0
@@ -330,7 +330,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          pattern: TeleFax-*
+          pattern: MoonlitGram-*
           path: artifacts
           merge-multiple: true
 
@@ -343,7 +343,7 @@ jobs:
             sort -z |
             xargs -0 sha256sum > artifacts/SHA256SUMS.txt
           cat > release-notes.md <<EOF
-          TeleFax $VERSION
+          MoonlitGram $VERSION
 
           Installers are built from this exact tag. Clone the corresponding
           source with submodules using:
@@ -353,6 +353,6 @@ jobs:
           EOF
           gh release create "$GITHUB_REF_NAME" artifacts/* \
             --repo "$GITHUB_REPOSITORY" \
-            --title "TeleFax $VERSION" \
+            --title "MoonlitGram $VERSION" \
             --notes-file release-notes.md \
             --verify-tag

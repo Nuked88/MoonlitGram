@@ -37,7 +37,7 @@ if not errorlevel 1 (
   exit /b 1
 )
 
-git -c safe.directory=* tag -a "v%VERSION%" -m "TeleFax %VERSION%" || exit /b 1
+git -c safe.directory=* tag -a "v%VERSION%" -m "MoonlitGram %VERSION%" || exit /b 1
 git -c safe.directory=* push origin "v%VERSION%" || exit /b 1
 
 echo.
