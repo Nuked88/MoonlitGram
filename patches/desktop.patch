@@ -63880,10 +63880,10 @@ index 5e2e57d..b53e0af 100644
  		if (SUCCEEDED(hr)) {
  			hr = propertyStore->SetValue(PKEY_Title, titlePropVar);
 diff --git a/Telegram/SourceFiles/platform/win/main_window_win.cpp b/Telegram/SourceFiles/platform/win/main_window_win.cpp
-index baceb0e..60ab26d 100644
+index baceb0e..ce5db7f 100644
 --- a/Telegram/SourceFiles/platform/win/main_window_win.cpp
 +++ b/Telegram/SourceFiles/platform/win/main_window_win.cpp
-@@ -62,6 +62,49 @@ namespace {
+@@ -62,6 +62,54 @@ namespace {
  // icon click (both left or right button) was made from the active app.
  constexpr auto kKeepActiveForTrayIcon = crl::time(500);
  
@@ -63899,17 +63899,6 @@ index baceb0e..60ab26d 100644
 +		sizeof(border));
 +
 +	constexpr auto kSystemBackdropType = DWORD(38);
-+	constexpr auto kTransientWindow = DWORD(3);
-+	if (SUCCEEDED(DwmSetWindowAttribute(
-+			window,
-+			kSystemBackdropType,
-+			&kTransientWindow,
-+			sizeof(kTransientWindow)))) {
-+		return;
-+	}
-+	if (!Dlls::SetWindowCompositionAttribute) {
-+		return;
-+	}
 +	struct AccentPolicy {
 +		int state;
 +		int flags;
@@ -63917,9 +63906,9 @@ index baceb0e..60ab26d 100644
 +		int animation;
 +	};
 +	auto policy = AccentPolicy{
-+		4, // ACCENT_ENABLE_ACRYLICBLURBEHIND
++		3, // ACCENT_ENABLE_BLURBEHIND: remains active without window focus.
 +		0,
-+		night ? DWORD(0xCC261408) : DWORD(0xCCEDE7E1),
++		0,
 +		0,
 +	};
 +	auto data = Dlls::WINDOWCOMPOSITIONATTRIBDATA{
@@ -63927,22 +63916,37 @@ index baceb0e..60ab26d 100644
 +		&policy,
 +		sizeof(policy),
 +	};
-+	Dlls::SetWindowCompositionAttribute(window, &data);
++	if (Dlls::SetWindowCompositionAttribute) {
++		constexpr auto kNoSystemBackdrop = DWORD(1);
++		DwmSetWindowAttribute(
++			window,
++			kSystemBackdropType,
++			&kNoSystemBackdrop,
++			sizeof(kNoSystemBackdrop));
++		if (Dlls::SetWindowCompositionAttribute(window, &data)) {
++			return;
++		}
++	}
++	constexpr auto kTransientWindow = DWORD(3);
++	DwmSetWindowAttribute(
++		window,
++		kSystemBackdropType,
++		&kTransientWindow,
++		sizeof(kTransientWindow));
 +}
 +
  using namespace Microsoft::WRL;
  
  // Taken from qtbase/src/gui/image/qpixmap_win.cpp
-@@ -204,6 +247,8 @@ bool EventFilter::mainWindowEvent(
+@@ -204,6 +252,7 @@ bool EventFilter::mainWindowEvent(
  		} else {
  			_window->shadowsDeactivate();
  		}
 +		ApplyGlassBackdrop(hWnd, Window::Theme::IsNightMode());
-+		RedrawWindow(hWnd, nullptr, nullptr, RDW_INVALIDATE | RDW_ALLCHILDREN);
  	} return false;
  
  	case WM_SIZE: {
-@@ -383,6 +428,7 @@ MainWindow::MainWindow(not_null<Window::Controller*> controller)
+@@ -383,6 +432,7 @@ MainWindow::MainWindow(not_null<Window::Controller*> controller)
  : Window::MainWindow(controller)
  , _private(std::make_unique<Private>(this))
  , _taskbarHiderWindow(std::make_unique<QWindow>()) {
@@ -63950,7 +63954,7 @@ index baceb0e..60ab26d 100644
  	qApp->installNativeEventFilter(&_private->filter);
  
  	setupNativeWindowFrame();
-@@ -690,6 +736,7 @@ void MainWindow::initHook() {
+@@ -690,6 +740,7 @@ void MainWindow::initHook() {
  }
  
  void MainWindow::validateWindowTheme(bool native, bool night) {
