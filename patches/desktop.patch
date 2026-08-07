@@ -62899,19 +62899,34 @@ index f19f6e3..4a15c9e 100644
              VALUE "ProductVersion", "7.0.6.0"
          END
      END
+diff --git a/Telegram/SourceFiles/core/launcher.cpp b/Telegram/SourceFiles/core/launcher.cpp
+index 2487d4d..a9eb95c 100644
+--- a/Telegram/SourceFiles/core/launcher.cpp
++++ b/Telegram/SourceFiles/core/launcher.cpp
+@@ -336,7 +336,7 @@ void Launcher::init() {
+ 	prepareSettings();
+ 	initQtMessageLogging();
+ 
+-	QApplication::setApplicationName(u"TelegramDesktop"_q);
++	QApplication::setApplicationName(u"MoonlitGram"_q);
+ 
+ #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
+ 	// fallback session management is useless for tdesktop since it doesn't have
 diff --git a/Telegram/SourceFiles/core/version.h b/Telegram/SourceFiles/core/version.h
-index fad615b..b8f1748 100644
+index fad615b..5a7d33e 100644
 --- a/Telegram/SourceFiles/core/version.h
 +++ b/Telegram/SourceFiles/core/version.h
-@@ -20,7 +20,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -20,8 +20,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  // used in Updater.cpp and Setup.iss for Windows
  constexpr auto AppId = "{53F49750-6209-4FBF-9CA8-7A333C87D1ED}"_cs;
  constexpr auto AppNameOld = "Telegram Win (Unofficial)"_cs;
 -constexpr auto AppName = "Telegram Desktop"_cs;
+-constexpr auto AppFile = "Telegram"_cs;
 +constexpr auto AppName = "MoonlitGram"_cs;
- constexpr auto AppFile = "Telegram"_cs;
++constexpr auto AppFile = "MoonlitGram"_cs;
  constexpr auto AppVersion = 7000006;
  constexpr auto AppVersionStr = "7.0.6";
+ constexpr auto AppBetaVersion = false;
 diff --git a/Telegram/SourceFiles/dialogs/dialogs_entry.cpp b/Telegram/SourceFiles/dialogs/dialogs_entry.cpp
 index 3d4e41a..c5ec53a 100644
 --- a/Telegram/SourceFiles/dialogs/dialogs_entry.cpp
@@ -63404,6 +63419,19 @@ index 3d051f4..fa135a9 100644
  		if (validateShortcutAt(path)) {
  			return true;
  		}
+diff --git a/Telegram/SourceFiles/window/main_window.cpp b/Telegram/SourceFiles/window/main_window.cpp
+index df60162..67a4c01 100644
+--- a/Telegram/SourceFiles/window/main_window.cpp
++++ b/Telegram/SourceFiles/window/main_window.cpp
+@@ -855,7 +855,7 @@ void MainWindow::updateTitle() {
+ 		: Dialogs::Key();
+ 	const auto thread = key ? key.thread() : nullptr;
+ 	if (!thread) {
+-		setTitle((user.isEmpty() ? u"Telegram"_q : user) + added);
++		setTitle((user.isEmpty() ? u"MoonlitGram"_q : user) + added);
+ 		return;
+ 	}
+ 	const auto history = thread->owningHistory();
 diff --git a/Telegram/SourceFiles/window/notifications_manager_default.cpp b/Telegram/SourceFiles/window/notifications_manager_default.cpp
 index 0c170d8..14ee79c 100644
 --- a/Telegram/SourceFiles/window/notifications_manager_default.cpp
