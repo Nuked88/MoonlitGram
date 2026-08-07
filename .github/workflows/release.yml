@@ -52,9 +52,10 @@ jobs:
       TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
       GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
       ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-      # Telegram X's scripts/set-env.sh calls tput, which exits non-zero
-      # without a terminal and aborts the step under "bash -e".
-      TERM: dumb
+      # Telegram X's scripts/set-env.sh runs "tput sgr0/bold/setaf" under
+      # "set -e". Without TERM tput exits 2, and with TERM=dumb it exits 1
+      # because dumb has no colour capabilities; either way the step aborts.
+      TERM: xterm
     steps:
       - uses: actions/checkout@v4
 
