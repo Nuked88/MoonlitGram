@@ -52,6 +52,9 @@ jobs:
       TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
       GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
       ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      # Telegram X's scripts/set-env.sh calls tput, which exits non-zero
+      # without a terminal and aborts the step under "bash -e".
+      TERM: dumb
     steps:
       - uses: actions/checkout@v4
 
@@ -255,14 +258,14 @@ jobs:
         run: desktop\Telegram\build\prepare\win.bat silent
 
       - name: Save Windows libraries
-        if: steps.windows-libraries-cache.outputs.cache-hit != 'true'
+        if: always() && steps.windows-libraries-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
           path: Libraries/win64
           key: windows-vs2026-14.44-x64-libraries-${{ hashFiles('desktop/Telegram/build/prepare/prepare.py') }}
 
       - name: Save third-party tools
-        if: steps.windows-third-party-cache.outputs.cache-hit != 'true'
+        if: always() && steps.windows-third-party-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
           path: ThirdParty

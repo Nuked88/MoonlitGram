@@ -550,8 +550,8 @@ index 99d12a9..98959fa 100644
      rem build is incremental, so simply retrying picks up where it stopped.
      jom -j%NUMBER_OF_PROCESSORS% || jom -j%NUMBER_OF_PROCESSORS%
      jom -j%NUMBER_OF_PROCESSORS% install
-+    mklink /H "%LIBS_DIR%\Qt-%QT%\lib\libEGL.lib" "%ANGLE_LIBS_DIR%\Release\tg_angle.lib"
-+    mklink /H "%LIBS_DIR%\Qt-%QT%\lib\libGLESv2.lib" "%ANGLE_LIBS_DIR%\Release\tg_angle.lib"
++    mklink /H "%LIBS_DIR%\\Qt-%QT%\\lib\\libEGL.lib" "%ANGLE_LIBS_DIR%\\Release\\tg_angle.lib"
++    mklink /H "%LIBS_DIR%\\Qt-%QT%\\lib\\libGLESv2.lib" "%ANGLE_LIBS_DIR%\\Release\\tg_angle.lib"
  """)
  else: # qt > '6'
      branch = 'v$QT' + ('-lts-lgpl' if qt.startswith('6.2.') else '')
