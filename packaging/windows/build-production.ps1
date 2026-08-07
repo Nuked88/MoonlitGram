@@ -44,7 +44,7 @@ $env:MSBUILDDISABLENODEREUSE = "1"
 & cmake --build (Join-Path $root "desktop\out") `
     --config Release `
     --target Telegram `
-    --parallel `
+    --parallel 4 `
     -- /nr:false
 if ($LASTEXITCODE -ne 0) {
     throw "Telegram Desktop production build failed."
