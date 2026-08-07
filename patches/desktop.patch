@@ -63818,14 +63818,26 @@ index 5e2e57d..b53e0af 100644
  		if (SUCCEEDED(hr)) {
  			hr = propertyStore->SetValue(PKEY_Title, titlePropVar);
 diff --git a/Telegram/SourceFiles/platform/win/main_window_win.cpp b/Telegram/SourceFiles/platform/win/main_window_win.cpp
-index baceb0e..b87c17f 100644
+index baceb0e..882521e 100644
 --- a/Telegram/SourceFiles/platform/win/main_window_win.cpp
 +++ b/Telegram/SourceFiles/platform/win/main_window_win.cpp
-@@ -62,6 +62,37 @@ namespace {
+@@ -62,6 +62,39 @@ namespace {
  // icon click (both left or right button) was made from the active app.
  constexpr auto kKeepActiveForTrayIcon = crl::time(500);
  
 +void ApplyGlassBackdrop(HWND window, bool night) {
++	constexpr auto kSystemBackdropType = DWORD(38);
++	constexpr auto kTransientWindow = DWORD(3);
++	if (SUCCEEDED(DwmSetWindowAttribute(
++			window,
++			kSystemBackdropType,
++			&kTransientWindow,
++			sizeof(kTransientWindow)))) {
++		return;
++	}
++	if (!Dlls::SetWindowCompositionAttribute) {
++		return;
++	}
 +	struct AccentPolicy {
 +		int state;
 +		int flags;
@@ -63843,23 +63855,21 @@ index baceb0e..b87c17f 100644
 +		&policy,
 +		sizeof(policy),
 +	};
-+	if (Dlls::SetWindowCompositionAttribute
-+		&& Dlls::SetWindowCompositionAttribute(window, &data)) {
-+		return;
-+	}
-+	constexpr auto kSystemBackdropType = DWORD(38);
-+	constexpr auto kTransientWindow = DWORD(3);
-+	DwmSetWindowAttribute(
-+		window,
-+		kSystemBackdropType,
-+		&kTransientWindow,
-+		sizeof(kTransientWindow));
++	Dlls::SetWindowCompositionAttribute(window, &data);
 +}
 +
  using namespace Microsoft::WRL;
  
  // Taken from qtbase/src/gui/image/qpixmap_win.cpp
-@@ -383,6 +414,7 @@ MainWindow::MainWindow(not_null<Window::Controller*> controller)
+@@ -204,6 +237,7 @@ bool EventFilter::mainWindowEvent(
+ 		} else {
+ 			_window->shadowsDeactivate();
+ 		}
++		ApplyGlassBackdrop(hWnd, Window::Theme::IsNightMode());
+ 	} return false;
+ 
+ 	case WM_SIZE: {
+@@ -383,6 +417,7 @@ MainWindow::MainWindow(not_null<Window::Controller*> controller)
  : Window::MainWindow(controller)
  , _private(std::make_unique<Private>(this))
  , _taskbarHiderWindow(std::make_unique<QWindow>()) {
@@ -63867,20 +63877,7 @@ index baceb0e..b87c17f 100644
  	qApp->installNativeEventFilter(&_private->filter);
  
  	setupNativeWindowFrame();
-@@ -578,6 +610,12 @@ bool MainWindow::nativeEvent(
- 			Core::Sandbox::Instance().customEnterFromEventLoop([&] {
- 				imeCompositionStartReceived();
- 			});
-+		} else if (msg->message == WM_ACTIVATE
-+			|| msg->message == WM_DWMCOMPOSITIONCHANGED) {
-+			Ui::PostponeCall(this, [=] {
-+				ApplyGlassBackdrop(_hWnd, Window::Theme::IsNightMode());
-+				update();
-+			});
- 		}
- 	}
- 	return false;
-@@ -690,6 +728,7 @@ void MainWindow::initHook() {
+@@ -690,6 +725,7 @@ void MainWindow::initHook() {
  }
  
  void MainWindow::validateWindowTheme(bool native, bool night) {
@@ -64134,7 +64131,7 @@ index f0fe6c1..2b45329 100644
  	RippleButton::paintRipple(p, 0, 0);
  
 diff --git a/Telegram/SourceFiles/window/window_filters_menu.cpp b/Telegram/SourceFiles/window/window_filters_menu.cpp
-index 38eea21..7259fa3 100644
+index 38eea21..b98eda1 100644
 --- a/Telegram/SourceFiles/window/window_filters_menu.cpp
 +++ b/Telegram/SourceFiles/window/window_filters_menu.cpp
 @@ -13,6 +13,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -64161,7 +64158,7 @@ index 38eea21..7259fa3 100644
  		p.setPen(Qt::NoPen);
 -		p.setBrush(st::windowFiltersButton.textBg);
 +		p.setBrush(Dialogs::GlassBackground(
-+			st::windowFiltersButton.textBg->c));
++			st::sideBarBg->c));
  		p.drawRect(clip);
  	}, _outer.lifetime());
  
