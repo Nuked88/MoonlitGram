@@ -63317,7 +63317,7 @@ index 43636f8..3ef73f0 100644
  
  void IndexedList::peerNameChanged(
 diff --git a/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp b/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp
-index 59ad1a4..c997183 100644
+index 59ad1a4..bcf3150 100644
 --- a/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp
 +++ b/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp
 @@ -138,12 +138,13 @@ constexpr auto kPreviewPostsLimit = 3;
@@ -63346,7 +63346,20 @@ index 59ad1a4..c997183 100644
  	setAccessibleName(tr::lng_recent_chats(tr::now));
  
  	_communityViewable.setRepaint([=] { update(); });
-@@ -1954,10 +1957,10 @@ void InnerWidget::paintPeerSearchResult(
+@@ -1089,7 +1092,11 @@ void InnerWidget::paintEvent(QPaintEvent *e) {
+ 			&& !context.rightButton
+ 			&& !expanding
+ 			&& !childListShown.shown
+-			&& (fullWidth > 0);
++			&& (fullWidth > 0)
++#ifdef Q_OS_WIN
++			&& false // ponytail: use an ARGB cache if direct painting becomes slow.
++#endif
++			;
+ 		if (cacheAllowed && _rowsScrollCache.hasFresh(cacheKey, cacheSize)) {
+ 			context.topicsExpanded = 0.;
+ 			context.active = false;
+@@ -1954,10 +1961,10 @@ void InnerWidget::paintPeerSearchResult(
  }
  
  QBrush InnerWidget::currentBg() const {
@@ -63359,7 +63372,7 @@ index 59ad1a4..c997183 100644
  }
  
  void InnerWidget::paintSearchTags(
-@@ -2020,7 +2023,8 @@ void InnerWidget::mouseMoveEvent(QMouseEvent *e) {
+@@ -2020,7 +2027,8 @@ void InnerWidget::mouseMoveEvent(QMouseEvent *e) {
  			: kStartDragToFilterThresholdX;
  		const auto distanceExceeded = std::abs(delta.x())
  				>= style::ConvertScale(kStartDragToFilterThresholdX)
@@ -63369,7 +63382,7 @@ index 59ad1a4..c997183 100644
  
  		if (!_qdragging && outside && distanceExceeded) {
  			if (_pressed->history()) {
-@@ -2637,6 +2641,64 @@ const std::vector<Key> &InnerWidget::pinnedChatsOrder() const {
+@@ -2637,6 +2645,64 @@ const std::vector<Key> &InnerWidget::pinnedChatsOrder() const {
  		: owner->pinnedChatsOrder(_openedFolder);
  }
  
@@ -63434,7 +63447,7 @@ index 59ad1a4..c997183 100644
  void InnerWidget::checkReorderPinnedStart(QPoint localPosition) {
  	if (!_pressed
  		|| _dragging
-@@ -2661,14 +2723,17 @@ void InnerWidget::startReorderPinned(QPoint localPosition) {
+@@ -2661,14 +2727,17 @@ void InnerWidget::startReorderPinned(QPoint localPosition) {
  	Expects(_dragging != nullptr);
  
  	cancelChatPreview();
@@ -63453,7 +63466,7 @@ index 59ad1a4..c997183 100644
  		_pinnedRows[_draggingIndex].yadd = anim::value(0, localPosition.y() - _dragStart.y());
  		_pinnedRows[_draggingIndex].animStartTime = crl::now();
  		_pinnedShiftAnimation.start();
-@@ -2676,14 +2741,16 @@ void InnerWidget::startReorderPinned(QPoint localPosition) {
+@@ -2676,14 +2745,16 @@ void InnerWidget::startReorderPinned(QPoint localPosition) {
  }
  
  int InnerWidget::countPinnedIndex(Row *ofRow) {
@@ -63472,7 +63485,7 @@ index 59ad1a4..c997183 100644
  			break;
  		} else if (row == ofRow) {
  			return result;
-@@ -2694,6 +2761,10 @@ int InnerWidget::countPinnedIndex(Row *ofRow) {
+@@ -2694,6 +2765,10 @@ int InnerWidget::countPinnedIndex(Row *ofRow) {
  }
  
  void InnerWidget::savePinnedOrder() {
@@ -63483,7 +63496,7 @@ index 59ad1a4..c997183 100644
  	if (_savedSublists && _savedSublists->parentChat()) {
  		return;
  	}
-@@ -2764,7 +2835,10 @@ int InnerWidget::updateReorderIndexGetCount() {
+@@ -2764,7 +2839,10 @@ int InnerWidget::updateReorderIndexGetCount() {
  		return 0;
  	}
  
@@ -63495,7 +63508,7 @@ index 59ad1a4..c997183 100644
  	Assert(index < count);
  	if (count < 2) {
  		stopReorderPinned();
-@@ -3923,6 +3997,12 @@ void InnerWidget::contextMenuEvent(QContextMenuEvent *e) {
+@@ -3923,6 +4001,12 @@ void InnerWidget::contextMenuEvent(QContextMenuEvent *e) {
  				.filterId = _filterId,
  			},
  			addAction);
@@ -63508,7 +63521,7 @@ index 59ad1a4..c997183 100644
  	}
  	QObject::connect(_menu.get(), &QObject::destroyed, [=] {
  		if (_menuRow.key) {
-@@ -6202,7 +6282,9 @@ void InnerWidget::setupShortcuts() {
+@@ -6202,7 +6286,9 @@ void InnerWidget::setupShortcuts() {
  				)->indexed();
  				const auto count = Dialogs::PinnedDialogsCount(
  					_filterId,
@@ -63534,7 +63547,7 @@ index dc5b2f7..13e62f6 100644
  	void startReorderPinned(QPoint localPosition);
  	int updateReorderIndexGetCount();
 diff --git a/Telegram/SourceFiles/dialogs/dialogs_widget.cpp b/Telegram/SourceFiles/dialogs/dialogs_widget.cpp
-index 12e9602..fb057a0 100644
+index 12e9602..c378ba3 100644
 --- a/Telegram/SourceFiles/dialogs/dialogs_widget.cpp
 +++ b/Telegram/SourceFiles/dialogs/dialogs_widget.cpp
 @@ -108,6 +108,22 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -63560,7 +63573,23 @@ index 12e9602..fb057a0 100644
  namespace {
  
  constexpr auto kSearchPerPage = 50;
-@@ -4757,10 +4773,10 @@ void Widget::paintEvent(QPaintEvent *e) {
+@@ -737,10 +753,14 @@ Widget::Widget(
+ 	setupTouchChatPreview();
+ 
+ 	const auto overscrollBg = [=] {
+-		return anim::color(
++		auto result = anim::color(
+ 			st::dialogsBg,
+ 			st::dialogsBgOver,
+ 			_childListShown.current());
++#ifdef Q_OS_WIN
++		result.setAlpha(206);
++#endif
++		return result;
+ 	};
+ 	_scroll->setOverscrollBg(overscrollBg());
+ 	style::PaletteChanged(
+@@ -4757,10 +4777,10 @@ void Widget::paintEvent(QPaintEvent *e) {
  		_showAnimation->paintContents(p);
  		return;
  	}
@@ -63789,26 +63818,14 @@ index 5e2e57d..b53e0af 100644
  		if (SUCCEEDED(hr)) {
  			hr = propertyStore->SetValue(PKEY_Title, titlePropVar);
 diff --git a/Telegram/SourceFiles/platform/win/main_window_win.cpp b/Telegram/SourceFiles/platform/win/main_window_win.cpp
-index baceb0e..27da23d 100644
+index baceb0e..b87c17f 100644
 --- a/Telegram/SourceFiles/platform/win/main_window_win.cpp
 +++ b/Telegram/SourceFiles/platform/win/main_window_win.cpp
-@@ -62,6 +62,39 @@ namespace {
+@@ -62,6 +62,37 @@ namespace {
  // icon click (both left or right button) was made from the active app.
  constexpr auto kKeepActiveForTrayIcon = crl::time(500);
  
 +void ApplyGlassBackdrop(HWND window, bool night) {
-+	constexpr auto kSystemBackdropType = DWORD(38);
-+	constexpr auto kTransientWindow = DWORD(3);
-+	if (SUCCEEDED(DwmSetWindowAttribute(
-+			window,
-+			kSystemBackdropType,
-+			&kTransientWindow,
-+			sizeof(kTransientWindow)))) {
-+		return;
-+	}
-+	if (!Dlls::SetWindowCompositionAttribute) {
-+		return;
-+	}
 +	struct AccentPolicy {
 +		int state;
 +		int flags;
@@ -63826,13 +63843,23 @@ index baceb0e..27da23d 100644
 +		&policy,
 +		sizeof(policy),
 +	};
-+	Dlls::SetWindowCompositionAttribute(window, &data);
++	if (Dlls::SetWindowCompositionAttribute
++		&& Dlls::SetWindowCompositionAttribute(window, &data)) {
++		return;
++	}
++	constexpr auto kSystemBackdropType = DWORD(38);
++	constexpr auto kTransientWindow = DWORD(3);
++	DwmSetWindowAttribute(
++		window,
++		kSystemBackdropType,
++		&kTransientWindow,
++		sizeof(kTransientWindow));
 +}
 +
  using namespace Microsoft::WRL;
  
  // Taken from qtbase/src/gui/image/qpixmap_win.cpp
-@@ -383,6 +416,7 @@ MainWindow::MainWindow(not_null<Window::Controller*> controller)
+@@ -383,6 +414,7 @@ MainWindow::MainWindow(not_null<Window::Controller*> controller)
  : Window::MainWindow(controller)
  , _private(std::make_unique<Private>(this))
  , _taskbarHiderWindow(std::make_unique<QWindow>()) {
@@ -63840,7 +63867,20 @@ index baceb0e..27da23d 100644
  	qApp->installNativeEventFilter(&_private->filter);
  
  	setupNativeWindowFrame();
-@@ -690,6 +724,7 @@ void MainWindow::initHook() {
+@@ -578,6 +610,12 @@ bool MainWindow::nativeEvent(
+ 			Core::Sandbox::Instance().customEnterFromEventLoop([&] {
+ 				imeCompositionStartReceived();
+ 			});
++		} else if (msg->message == WM_ACTIVATE
++			|| msg->message == WM_DWMCOMPOSITIONCHANGED) {
++			Ui::PostponeCall(this, [=] {
++				ApplyGlassBackdrop(_hWnd, Window::Theme::IsNightMode());
++				update();
++			});
+ 		}
+ 	}
+ 	return false;
+@@ -690,6 +728,7 @@ void MainWindow::initHook() {
  }
  
  void MainWindow::validateWindowTheme(bool native, bool night) {
@@ -64057,6 +64097,84 @@ index 0c170d8..14ee79c 100644
  			: reminder
  			? tr::lng_notification_reminder(tr::now, tr::marked)
  			: topicWithChat();
+diff --git a/Telegram/SourceFiles/window/window.style b/Telegram/SourceFiles/window/window.style
+index 3f1e2b1..a04bc36 100644
+--- a/Telegram/SourceFiles/window/window.style
++++ b/Telegram/SourceFiles/window/window.style
+@@ -207,6 +207,7 @@ createThemeLink: InputField(defaultInputField) {
+ 
+ windowFiltersWidth: 72px;
+ windowFiltersButton: SideBarButton(defaultSideBarButton) {
++	textBg: transparent;
+ 	textTop: 40px;
+ 	textSkip: 6px;
+ 	minHeight: 62px;
+diff --git a/Telegram/SourceFiles/window/window_filters_favorite.cpp b/Telegram/SourceFiles/window/window_filters_favorite.cpp
+index f0fe6c1..2b45329 100644
+--- a/Telegram/SourceFiles/window/window_filters_favorite.cpp
++++ b/Telegram/SourceFiles/window/window_filters_favorite.cpp
+@@ -230,7 +230,9 @@ FolderFavoriteButton::FolderFavoriteButton(
+ , _st(st)
+ , _api(&controller->session().mtp())
+ , _label(st.minTextWidth) {
++#ifndef Q_OS_WIN
+ 	setAttribute(Qt::WA_OpaquePaintEvent);
++#endif
+ 
+ 	setClickedCallback([=] { openLink(); });
+ 
+@@ -273,7 +275,9 @@ int FolderFavoriteButton::resizeGetHeight(int newWidth) {
+ 
+ void FolderFavoriteButton::paintEvent(QPaintEvent *e) {
+ 	auto p = Painter(this);
++#ifndef Q_OS_WIN
+ 	p.fillRect(e->rect(), _st.textBg);
++#endif
+ 
+ 	RippleButton::paintRipple(p, 0, 0);
+ 
+diff --git a/Telegram/SourceFiles/window/window_filters_menu.cpp b/Telegram/SourceFiles/window/window_filters_menu.cpp
+index 38eea21..7259fa3 100644
+--- a/Telegram/SourceFiles/window/window_filters_menu.cpp
++++ b/Telegram/SourceFiles/window/window_filters_menu.cpp
+@@ -13,6 +13,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "window/window_main_menu.h"
+ #include "window/window_peer_menu.h"
+ #include "window/window_filters_favorite.h"
++#include "dialogs/dialogs_widget.h"
+ #include "main/main_session.h"
+ #include "base/event_filter.h"
+ #include "base/options.h"
+@@ -122,13 +123,18 @@ void FiltersMenu::setup() {
+ 	_menu.setIsMenuButton(true);
+ 	_menu.setAccessibleName(tr::lng_main_menu(tr::now));
+ 
++#ifndef Q_OS_WIN
+ 	_outer.setAttribute(Qt::WA_OpaquePaintEvent);
++#else
++	_menu.setAttribute(Qt::WA_OpaquePaintEvent, false);
++#endif
+ 	_outer.show();
+ 	_outer.paintRequest(
+ 	) | rpl::on_next([=](QRect clip) {
+ 		auto p = QPainter(&_outer);
+ 		p.setPen(Qt::NoPen);
+-		p.setBrush(st::windowFiltersButton.textBg);
++		p.setBrush(Dialogs::GlassBackground(
++			st::windowFiltersButton.textBg->c));
+ 		p.drawRect(clip);
+ 	}, _outer.lifetime());
+ 
+@@ -579,6 +585,9 @@ base::unique_qptr<Ui::SideBarButton> FiltersMenu::prepareButton(
+ 		: container->add(std::move(prepared));
+ 	auto button = base::unique_qptr<Ui::SideBarButton>(std::move(added));
+ 	const auto raw = button.get();
++#ifdef Q_OS_WIN
++	raw->setAttribute(Qt::WA_OpaquePaintEvent, false);
++#endif
+ 	const auto nameText = id
+ 		? title.text.text
+ 		: tr::lng_filters_all(tr::now);
 diff --git a/Telegram/SourceFiles/window/window_main_menu.cpp b/Telegram/SourceFiles/window/window_main_menu.cpp
 index 7ea8518..aa94bfe 100644
 --- a/Telegram/SourceFiles/window/window_main_menu.cpp
