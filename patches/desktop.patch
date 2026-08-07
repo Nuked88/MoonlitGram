@@ -62849,9 +62849,174 @@ index 448f699..66c8892 100644
 +  <circle fill="#888" cx="3.9" cy="12.7" r="2.2"/>
  </svg>
 diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
-index 5d52e3a..ac244e1 100644
+index 5d52e3a..9b340f4 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
+@@ -28,10 +28,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ 
+ "lng_disable_notifications_from_tray" = "Disable notifications";
+ "lng_enable_notifications_from_tray" = "Enable notifications";
+-"lng_open_from_tray" = "Open Telegram";
++"lng_open_from_tray" = "Open MoonlitGram";
+ "lng_minimize_to_tray" = "Minimize to Tray";
+-"lng_quit_from_tray" = "Quit Telegram";
+-"lng_tray_icon_text" = "Telegram is still running here,\nyou can change this in Settings.\nIf it disappears from the tray,\nyou can drag it back from the hidden icons.";
++"lng_quit_from_tray" = "Quit MoonlitGram";
++"lng_tray_icon_text" = "MoonlitGram is still running here,\nyou can change this in Settings.\nIf it disappears from the tray,\nyou can drag it back from the hidden icons.";
+ 
+ // For lng_month_year or plain month name.
+ "lng_month1" = "January";
+@@ -293,7 +293,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_flood_error" = "Too many tries. Please try again later.";
+ "lng_edit_error" = "You can't edit this message.";
+ "lng_error_phone_flood" = "Sorry, you have deleted and re-created your account too many times recently. Please wait for a few days before signing up again.";
+-"lng_error_start_minimized_passcoded" = "You have set a local passcode, so Telegram Desktop can't be launched minimized; it will ask you to enter your passcode before it can start working.";
++"lng_error_start_minimized_passcoded" = "You have set a local passcode, so MoonlitGram can't be launched minimized; it will ask you to enter your passcode before it can start working.";
+ "lng_error_public_groups_denied" = "Unfortunately, you are banned from participating in public groups.\n{more_info}";
+ "lng_error_cant_add_member" = "Sorry, you can't add the bot to this group. Ask a group admin to do it.";
+ "lng_error_cant_add_bot" = "Sorry, this bot can't be added to groups.";
+@@ -337,7 +337,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_proxy_box_username" = "Username";
+ "lng_proxy_box_password" = "Password";
+ "lng_proxy_invalid" = "The proxy link is invalid.";
+-"lng_proxy_unsupported" = "Your Telegram Desktop version doesn't support this proxy type or the proxy link is invalid. Please update Telegram Desktop to the latest version.";
++"lng_proxy_unsupported" = "Your MoonlitGram version doesn't support this proxy type or the proxy link is invalid. Please update MoonlitGram to the latest version.";
+ "lng_proxy_incorrect_secret" = "This proxy link uses invalid **secret** parameter. Please contact the proxy provider and ask him to update MTProxy source code and configure it with a correct **secret** value. Then let him provide a new link.";
+ "lng_proxy_check_ip_warning_title" = "Warning";
+ "lng_proxy_check_ip_warning" = "This will expose your IP address to the admin of the proxy server.";
+@@ -382,7 +382,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_edit_caption_attach" = "Sorry, you can't attach new media while editing a message.";
+ "lng_edit_caption_voice" = "Sorry, you can't edit messages when you have an unsent voice message.";
+ 
+-"lng_intro_about" = "Welcome to the official Telegram Desktop app.\nIt's fast and secure.";
++"lng_intro_about" = "Welcome to MoonlitGram.\nIt's fast and secure.";
+ "lng_start_msgs" = "Start Messaging";
+ 
+ "lng_intro_next" = "Next";
+@@ -476,7 +476,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_forum_all_messages" = "All Messages";
+ "lng_forum_create_new_topic" = "Create New Thread";
+ "lng_dlg_search_for_messages" = "Search for messages";
+-"lng_update_telegram" = "Update Telegram";
++"lng_update_telegram" = "Update MoonlitGram";
+ "lng_dlg_search_in" = "Search messages in";
+ "lng_dlg_search_from" = "From: {user}";
+ "lng_chat_menu" = "Chat menu";
+@@ -655,7 +655,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_languages_none" = "No languages found.";
+ "lng_languages_count#one" = "{count} language";
+ "lng_languages_count#other" = "{count} languages";
+-"lng_sure_save_language" = "Telegram will restart in order to change the language";
++"lng_sure_save_language" = "MoonlitGram will restart in order to change the language";
+ "lng_settings_update_automatically" = "Update automatically";
+ "lng_settings_install_beta" = "Install beta versions";
+ "lng_settings_current_version" = "Version {version}";
+@@ -677,11 +677,11 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_settings_title_total_count" = "Total unread count";
+ "lng_settings_native_frame" = "Use system window frame";
+ "lng_settings_qt_frame" = "Use Qt window frame";
+-"lng_settings_auto_start" = "Launch Telegram when system starts";
++"lng_settings_auto_start" = "Launch MoonlitGram when system starts";
+ "lng_settings_start_min" = "Launch minimized";
+-"lng_settings_auto_start_disabled_uwp" = "Starting with the system was disabled in Windows Settings.\n\nPlease enable Telegram Desktop in the Startup Apps Settings.";
++"lng_settings_auto_start_disabled_uwp" = "Starting with the system was disabled in Windows Settings.\n\nPlease enable MoonlitGram in the Startup Apps Settings.";
+ "lng_settings_open_system_settings" = "Open Settings";
+-"lng_settings_add_sendto" = "Place Telegram in \"Send to\" menu";
++"lng_settings_add_sendto" = "Place MoonlitGram in \"Send to\" menu";
+ "lng_settings_mac_warn_before_quit" = "Show warning before quitting with {text}";
+ "lng_settings_mac_round_icon" = "Round application icon";
+ 
+@@ -821,13 +821,13 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_settings_passcode_disable" = "Disable passcode";
+ "lng_settings_passcode_disable_sure" = "Are you sure you want to disable passcode?";
+ "lng_settings_use_winhello" = "Unlock with Windows Hello";
+-"lng_settings_use_winhello_about" = "You need to enter your passcode once before unlocking Telegram with Windows Hello.";
++"lng_settings_use_winhello_about" = "You need to enter your passcode once before unlocking MoonlitGram with Windows Hello.";
+ "lng_settings_use_touchid" = "Unlock with Touch ID";
+-"lng_settings_use_touchid_about" = "You need to enter your passcode once before unlocking Telegram with Touch ID.";
++"lng_settings_use_touchid_about" = "You need to enter your passcode once before unlocking MoonlitGram with Touch ID.";
+ "lng_settings_use_applewatch" = "Unlock with Apple Watch";
+-"lng_settings_use_applewatch_about" = "You need to enter your passcode once before unlocking Telegram with Apple Watch.";
++"lng_settings_use_applewatch_about" = "You need to enter your passcode once before unlocking MoonlitGram with Apple Watch.";
+ "lng_settings_use_systempwd" = "Unlock with System Password";
+-"lng_settings_use_systempwd_about" = "You need to enter your passcode once before unlocking Telegram with System Password.";
++"lng_settings_use_systempwd_about" = "You need to enter your passcode once before unlocking MoonlitGram with System Password.";
+ "lng_settings_password_disable" = "Disable cloud password";
+ "lng_settings_password_abort" = "Abort two-step verification setup";
+ "lng_settings_about_bio" = "Any details such as age, occupation or city.\nExample: 23 y.o. designer from San Francisco";
+@@ -1096,7 +1096,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_theme_reverting#other" = "Reverting to the old theme in {count} seconds.";
+ "lng_theme_keep_changes" = "Keep changes";
+ "lng_theme_revert" = "Revert";
+-"lng_theme_no_desktop" = "Sorry, this theme doesn't include a version for Telegram Desktop.";
++"lng_theme_no_desktop" = "Sorry, this theme doesn't include a version for MoonlitGram.";
+ "lng_theme_share" = "Share";
+ "lng_theme_edit" = "Edit";
+ "lng_theme_delete" = "Delete";
+@@ -1168,11 +1168,11 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_local_storage_clear" = "Clear all";
+ "lng_local_storage_clear_selected" = "Clear selected";
+ "lng_local_storage_clearing" = "Clearing...";
+-"lng_local_storage_device_telegram" = "Telegram cache";
++"lng_local_storage_device_telegram" = "MoonlitGram cache";
+ "lng_local_storage_device_other" = "Other data";
+ "lng_local_storage_device_free" = "Free";
+ "lng_local_storage_device_total" = "Total";
+-"lng_local_storage_device_usage" = "Telegram uses {percent} of your device storage.";
++"lng_local_storage_device_usage" = "MoonlitGram uses {percent} of your device storage.";
+ "lng_local_storage_clearing_about" = "Please keep this window open while the cache is being cleared.";
+ "lng_local_storage_cleared" = "{size} freed on your device!";
+ "lng_local_storage_about" = "All media will stay in the Telegram cloud and can be re-downloaded if you need them again.";
+@@ -1192,10 +1192,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_passcode_enter_first" = "Enter a passcode";
+ "lng_passcode_enter_new" = "Enter new passcode";
+ "lng_passcode_confirm_new" = "Re-enter new passcode";
+-"lng_passcode_about" = "When a local passcode is set, a lock icon appears at the top of your chat list. Click it to lock Telegram Desktop.\n\nNote: if you forget your local passcode, you'll need to log out of Telegram Desktop and log in again.";
++"lng_passcode_about" = "When a local passcode is set, a lock icon appears at the top of your chat list. Click it to lock MoonlitGram.\n\nNote: if you forget your local passcode, you'll need to log out of MoonlitGram and log in again.";
+ "lng_passcode_about1" = "When a local passcode is set, a lock icon appears at the top of your chat list.";
+-"lng_passcode_about2" = "Click it to lock Telegram Desktop.";
+-"lng_passcode_about3" = "Note: if you forget your passcode, you'll need to log out of Telegram Desktop and log in again.";
++"lng_passcode_about2" = "Click it to lock MoonlitGram.";
++"lng_passcode_about3" = "Note: if you forget your passcode, you'll need to log out of MoonlitGram and log in again.";
+ "lng_passcode_differ" = "Passcodes are different";
+ "lng_passcode_wrong" = "Wrong passcode";
+ "lng_passcode_is_same" = "Passcode was not changed";
+@@ -1207,7 +1207,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_passcode_touchid" = "You need to enter your passcode\nbefore you can use Touch ID.";
+ "lng_passcode_applewatch" = "You need to enter your passcode\nbefore you can use Watch to unlock.";
+ "lng_passcode_systempwd" = "You need to enter your passcode\nbefore you can use system password.";
+-"lng_passcode_winhello_unlock" = "Telegram wants to unlock with Windows Hello.";
++"lng_passcode_winhello_unlock" = "MoonlitGram wants to unlock with Windows Hello.";
+ "lng_passcode_touchid_unlock" = "unlock";
+ "lng_passcode_create_button" = "Save Passcode";
+ "lng_passcode_check_button" = "Submit";
+@@ -2524,7 +2524,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_sure_delete_selected_days#other" = "{count} selected days";
+ 
+ "lng_message_empty" = "Empty Message";
+-"lng_message_unsupported" = "This message is not supported by your version of Telegram. Please update to the latest version in Settings > Advanced, or install it from {link}. If you are already using the latest version, this message might depend on a feature that is not yet implemented.";
++"lng_message_unsupported" = "This message is not supported by your version of MoonlitGram. Please update to the latest version in Settings > Advanced, or install it from {link}. If you are already using the latest version, this message might depend on a feature that is not yet implemented.";
+ "lng_message_not_found" = "Message doesn't exist.";
+ 
+ "lng_duration_minsec_minutes#one" = "{count} min";
+@@ -3113,7 +3113,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_cancel_edit_post_yes" = "Yes";
+ "lng_cancel_edit_post_no" = "No";
+ 
+-"lng_bot_share_location_unavailable" = "Sorry, location sharing is currently unavailable in Telegram Desktop.";
++"lng_bot_share_location_unavailable" = "Sorry, location sharing is currently unavailable in MoonlitGram.";
+ "lng_bot_share_phone" = "Do you want to share your phone number with this bot?";
+ "lng_bot_share_phone_confirm" = "Share";
+ "lng_bot_allow_write_title" = "Allow messaging";
+@@ -4404,7 +4404,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_gift_transfer_unlocks_when_hours#one" = "In {count} hour";
+ "lng_gift_transfer_unlocks_when_hours#other" = "In {count} hours";
+ "lng_gift_transfer_unlocks_update_title" = "Update required";
+-"lng_gift_transfer_unlocks_update_about" = "Please update your Telegram application to the latest version.";
++"lng_gift_transfer_unlocks_update_about" = "Please update MoonlitGram to the latest version.";
+ "lng_gift_transfer_sure" = "Do you want to transfer ownership of {name} to {recipient}?";
+ "lng_gift_transfer_sure_for" = "Do you want to transfer ownership of {name} to {recipient} for {price}?";
+ "lng_gift_transfer_button" = "Transfer";
 @@ -5349,6 +5349,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_context_save_music_folder" = "... Downloads";
  "lng_context_save_music_about" = "Choose where you want this audio to be saved.";
@@ -62861,6 +63026,78 @@ index 5d52e3a..ac244e1 100644
  "lng_context_open_gif" = "Open GIF";
  "lng_context_save_gif" = "Add to GIFs";
  "lng_context_delete_gif" = "Delete";
+@@ -6076,7 +6078,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_theme_preview_users#one" = "{count} person is using this theme";
+ "lng_theme_preview_users#other" = "{count} people are using this theme";
+ 
+-"lng_new_version_wrap" = "Telegram Desktop was updated to version {version}\n\n{changes}\n\nFull version history is available here:\n{link}";
++"lng_new_version_wrap" = "MoonlitGram was updated to version {version}\n\n{changes}\n\nFull version history is available here:\n{link}";
+ "lng_new_version_minor" = "— Bug fixes and other minor improvements";
+ 
+ "lng_menu_insert_unicode" = "Insert Unicode control character";
+@@ -6454,10 +6456,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_group_call_context_ban_from_call" = "Ban from call";
+ "lng_group_call_remove_channel" = "Remove {channel} from the video chat and ban them?";
+ "lng_group_call_remove_channel_from_channel" = "Remove {channel} from the live stream?";
+-"lng_group_call_mac_access" = "Telegram Desktop does not have access to system wide keyboard input required for Push to Talk.";
++"lng_group_call_mac_access" = "MoonlitGram does not have access to system wide keyboard input required for Push to Talk.";
+ "lng_group_call_mac_input" = "Please allow **Input Monitoring** for Telegram in Privacy Settings.";
+ "lng_group_call_mac_accessibility" = "Please allow **Accessibility** for Telegram in Privacy Settings.\n\nYou may need to restart the app.";
+-"lng_group_call_mac_screencast_access" = "Telegram Desktop does not have access to screen recording required for Screen Sharing.";
++"lng_group_call_mac_screencast_access" = "MoonlitGram does not have access to screen recording required for Screen Sharing.";
+ "lng_group_call_mac_recording" = "Please allow **Screen Recording** for Telegram in Privacy Settings.";
+ "lng_group_call_mac_settings" = "Open Settings";
+ 
+@@ -7110,7 +7112,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_terms_update_sorry" = "We're very sorry, but this means we must part ways here. Unlike others, we don't use your data for ad targeting or other commercial purposes. Telegram only stores the information it needs to function as a secure and feature-rich cloud service. You can adjust how we use your data in Privacy & Security settings.\n\nBut if you're generally not OK with Telegram's modest requirements, it won't be possible for us to provide you with this service. You can delete your account now — or look around some more and delete it later if you feel you're not happy with the way we use your data.";
+ "lng_terms_decline_and_delete" = "Decline & Delete";
+ "lng_terms_back" = "Back";
+-"lng_terms_delete_warning" = "Warning, this will irreversibly delete your Telegram account and all the data you store in the Telegram cloud.\n\nImportant: You can Cancel now and export your data first instead of losing it. (To do this, open the latest version of Telegram Desktop and go to Settings > Advanced > Export Telegram data.)";
++"lng_terms_delete_warning" = "Warning, this will irreversibly delete your Telegram account and all the data you store in the Telegram cloud.\n\nImportant: You can Cancel now and export your data first instead of losing it. (To do this, open the latest version of MoonlitGram and go to Settings > Advanced > Export Telegram data.)";
+ "lng_terms_delete_now" = "Delete now";
+ "lng_terms_agree_to_proceed" = "Agree and proceed to {bot}.";
+ 
+@@ -7272,7 +7274,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_passport_error_cant_read" = "Can't read this file. Please choose an image.";
+ "lng_passport_bad_name" = "Please use latin characters only.";
+ "lng_passport_wait_upload" = "Please wait until the file has finished uploading.";
+-"lng_passport_app_out_of_date" = "Sorry, your Telegram app is out of date and can't handle this request. Please update Telegram.";
++"lng_passport_app_out_of_date" = "Sorry, MoonlitGram is out of date and can't handle this request. Please update MoonlitGram.";
+ 
+ "lng_export_title" = "Export Your Data";
+ "lng_export_progress_title" = "Exporting your data";
+@@ -7356,7 +7358,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_language_not_found" = "Sorry, this language pack doesn't exist.";
+ "lng_language_already" = "You're already using this language pack. You can change your language back at any time in Settings.";
+ "lng_language_not_ready_title" = "Insufficient data";
+-"lng_language_not_ready_about" = "Unfortunately, this custom language pack ({lang_name}) doesn't contain data for Telegram Desktop. You can contribute to this language pack using the {link}.";
++"lng_language_not_ready_about" = "Unfortunately, this custom language pack ({lang_name}) doesn't contain data for MoonlitGram. You can contribute to this language pack using the {link}.";
+ "lng_language_not_ready_link" = "translation platform";
+ 
+ "lng_translate_box_error" = "Translate failed.";
+@@ -7616,10 +7618,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ 
+ "lng_outdated_title" = "PLEASE UPDATE YOUR OPERATING SYSTEM.";
+ "lng_outdated_title_bits" = "PLEASE SWITCH TO A 64-BIT OPERATING SYSTEM.";
+-"lng_outdated_soon" = "Otherwise, Telegram Desktop will stop updating on {date}.";
+-"lng_outdated_now" = "So Telegram Desktop can update to newer versions.";
++"lng_outdated_soon" = "Otherwise, MoonlitGram will stop updating on {date}.";
++"lng_outdated_now" = "So MoonlitGram can update to newer versions.";
+ 
+-"lng_screen_reader_bar_text" = "Telegram is working in Screen Reader mode.";
++"lng_screen_reader_bar_text" = "MoonlitGram is working in Screen Reader mode.";
+ "lng_screen_reader_bar_disable" = "Disable";
+ "lng_screen_reader_confirm_text" = "Telegram detected accessibility software is being used in your system and it is working in Screen Reader friendly mode.\n\nThis may result in unexpected changes to the way Telegram user interface works.\n\nIf you do not use Screen Reader software with Telegram, please disable this mode.";
+ "lng_screen_reader_confirm_disable" = "Disable";
+@@ -7989,7 +7991,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_stories_views#other" = "{count} views";
+ "lng_stories_no_views" = "No views yet";
+ "lng_stories_view_reactions" = "View reactions";
+-"lng_stories_unsupported" = "This story is not supported\nby your version of Telegram.";
++"lng_stories_unsupported" = "This story is not supported\nby your version of MoonlitGram.";
+ "lng_stories_cant_reply" = "You can't reply to this story.";
+ "lng_stories_about_silent" = "This video has no sound.";
+ "lng_stories_about_close_friends" = "You are seeing this story because {user} added you to their list of **Close Friends**.";
 diff --git a/Telegram/Resources/winrc/Telegram.rc b/Telegram/Resources/winrc/Telegram.rc
 index 37522f3..1f7ce61 100644
 --- a/Telegram/Resources/winrc/Telegram.rc
@@ -62899,6 +63136,95 @@ index f19f6e3..4a15c9e 100644
              VALUE "ProductVersion", "7.0.6.0"
          END
      END
+diff --git a/Telegram/SourceFiles/boxes/about_box.cpp b/Telegram/SourceFiles/boxes/about_box.cpp
+index 9bf8912..69b9c30 100644
+--- a/Telegram/SourceFiles/boxes/about_box.cpp
++++ b/Telegram/SourceFiles/boxes/about_box.cpp
+@@ -64,7 +64,7 @@ rpl::producer<TextWithEntities> Text3() {
+ } // namespace
+ 
+ void AboutBox(not_null<Ui::GenericBox*> box) {
+-	box->setTitle(u"Telegram Desktop"_q);
++	box->setTitle(u"MoonlitGram"_q);
+ 
+ 	auto layout = box->verticalLayout();
+ 
+@@ -106,7 +106,7 @@ void AboutBox(not_null<Ui::GenericBox*> box) {
+ 			box->getDelegate()->show(
+ 				Ui::MakeInformBox(
+ 					"The link to the current private alpha "
+-					"version of Telegram Desktop was copied "
++					"version of MoonlitGram was copied "
+ 					"to the clipboard."));
+ 		} else {
+ 			File::OpenUrl(Core::App().changelogLink());
+diff --git a/Telegram/SourceFiles/core/crash_report_window.cpp b/Telegram/SourceFiles/core/crash_report_window.cpp
+index 07782ef..bef17fb 100644
+--- a/Telegram/SourceFiles/core/crash_report_window.cpp
++++ b/Telegram/SourceFiles/core/crash_report_window.cpp
+@@ -40,7 +40,7 @@ PreLaunchWindow::PreLaunchWindow(QString title) {
+ 	setWindowIcon(Window::CreateIcon());
+ 	setWindowFlags(Qt::Dialog | Qt::CustomizeWindowHint | Qt::WindowTitleHint | Qt::WindowCloseButtonHint);
+ 
+-	setWindowTitle(title.isEmpty() ? u"Telegram"_q : title);
++	setWindowTitle(title.isEmpty() ? u"MoonlitGram"_q : title);
+ 
+ 	QPalette p(palette());
+ 	p.setColor(QPalette::Window, QColor(255, 255, 255));
+@@ -245,7 +245,7 @@ NotStartedWindow::NotStartedWindow()
+ : _label(this)
+ , _log(this)
+ , _close(this) {
+-	_label.setText(u"Could not start Telegram Desktop!\nYou can see complete log below:"_q);
++	_label.setText(u"Could not start MoonlitGram!\nYou can see complete log below:"_q);
+ 
+ 	_log.setPlainText(Logs::full());
+ 
+@@ -387,9 +387,9 @@ LastCrashedWindow::LastCrashedWindow(
+ 		[=] { networkSettings(); });
+ 
+ 	if (_sendingState == SendingNoReport) {
+-		_label.setText(u"Last time Telegram Desktop was not closed properly."_q);
++		_label.setText(u"Last time MoonlitGram was not closed properly."_q);
+ 	} else {
+-		_label.setText(u"Last time Telegram Desktop crashed :("_q);
++		_label.setText(u"Last time MoonlitGram crashed :("_q);
+ 	}
+ 
+ 	if (_updaterData) {
+@@ -500,7 +500,7 @@ LastCrashedWindow::LastCrashedWindow(
+ }
+ 
+ void LastCrashedWindow::saveReport() {
+-	QString to = QFileDialog::getSaveFileName(0, u"Telegram Crash Report"_q, QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation) + u"/report.telegramcrash"_q, u"Telegram crash report (*.telegramcrash)"_q);
++	QString to = QFileDialog::getSaveFileName(0, u"MoonlitGram Crash Report"_q, QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation) + u"/report.telegramcrash"_q, u"MoonlitGram crash report (*.telegramcrash)"_q);
+ 	if (!to.isEmpty()) {
+ 		QFile file(to);
+ 		if (file.open(QIODevice::WriteOnly)) {
+@@ -615,12 +615,12 @@ void LastCrashedWindow::checkingFinished() {
+ 	LOG(("Crash report check for sending done, result: %1").arg(QString::fromUtf8(result)));
+ 
+ 	if (result == "Old") {
+-		_pleaseSendReport.setText(u"This report is about some old version of Telegram Desktop."_q);
++		_pleaseSendReport.setText(u"This report is about some old version of MoonlitGram."_q);
+ 		_sendingState = SendingTooOld;
+ 		updateControls();
+ 		return;
+ 	} else if (result == "Unofficial") {
+-		_pleaseSendReport.setText(u"You use some custom version of Telegram Desktop."_q);
++		_pleaseSendReport.setText(u"You use some custom version of MoonlitGram."_q);
+ 		_sendingState = SendingUnofficial;
+ 		updateControls();
+ 		return;
+@@ -908,7 +908,7 @@ void LastCrashedWindow::updateControls() {
+ 		h += _networkSettings.height() + padding;
+ 	}
+ 
+-	QSize s(2 * padding + QFontMetrics(_label.font()).horizontalAdvance(u"Last time Telegram Desktop was not closed properly."_q) + padding + _networkSettings.width(), h);
++	QSize s(2 * padding + QFontMetrics(_label.font()).horizontalAdvance(u"Last time MoonlitGram was not closed properly."_q) + padding + _networkSettings.width(), h);
+ 	if (s == size()) {
+ 		resizeEvent(0);
+ 	} else {
 diff --git a/Telegram/SourceFiles/core/launcher.cpp b/Telegram/SourceFiles/core/launcher.cpp
 index 2487d4d..a9eb95c 100644
 --- a/Telegram/SourceFiles/core/launcher.cpp
@@ -63419,6 +63745,95 @@ index 3d051f4..fa135a9 100644
  		if (validateShortcutAt(path)) {
  			return true;
  		}
+diff --git a/Telegram/SourceFiles/settings/sections/settings_main.cpp b/Telegram/SourceFiles/settings/sections/settings_main.cpp
+index ea0e360..6c2af1d 100644
+--- a/Telegram/SourceFiles/settings/sections/settings_main.cpp
++++ b/Telegram/SourceFiles/settings/sections/settings_main.cpp
+@@ -492,83 +492,7 @@ void BuildInterfaceScale(SectionBuilder &builder) {
+ 	builder.addSkip();
+ }
+ 
+-void BuildPremiumSection(SectionBuilder &builder) {
+-	const auto session = builder.session();
+-	const auto controller = builder.controller();
+-	const auto showOther = builder.showOther();
+-
+-	if (!session->premiumPossible()) {
+-		return;
+-	}
+-
+-	builder.addDivider();
+-	builder.addSkip();
+-
+-	builder.addPremiumButton({
+-		.id = u"main/premium"_q,
+-		.title = tr::lng_premium_summary_title(),
+-		.onClick = [=] {
+-			controller->setPremiumRef("settings");
+-			showOther(PremiumId());
+-		},
+-		.keywords = { u"subscription"_q },
+-	});
+-
+-	session->credits().load();
+-	builder.addPremiumButton({
+-		.id = u"main/credits"_q,
+-		.title = tr::lng_settings_credits(),
+-		.label = session->credits().balanceValue(
+-		) | rpl::map([](CreditsAmount c) {
+-			return c
+-				? Lang::FormatCreditsAmountToShort(c).string
+-				: QString();
+-		}),
+-		.credits = true,
+-		.onClick = [=] {
+-			controller->setPremiumRef("settings");
+-			showOther(CreditsId());
+-		},
+-		.keywords = { u"stars"_q, u"balance"_q },
+-	});
+-
+-	session->credits().tonLoad();
+-	builder.addButton({
+-		.id = u"main/currency"_q,
+-		.title = tr::lng_settings_currency(),
+-		.icon = { &st::menuIconTon },
+-		.label = session->credits().tonBalanceValue(
+-		) | rpl::map([](CreditsAmount c) {
+-			return c ? Lang::FormatCreditsAmountToShort(c).string : u""_q;
+-		}),
+-		.onClick = [=] {
+-			controller->setPremiumRef("settings");
+-			showOther(CurrencyId());
+-		},
+-		.keywords = { u"ton"_q, u"crypto"_q, u"wallet"_q },
+-		.shown = session->credits().tonBalanceValue(
+-		) | rpl::map([](CreditsAmount c) { return !c.empty(); }),
+-	});
+-
+-	builder.addButton({
+-		.id = u"main/business"_q,
+-		.title = tr::lng_business_title(),
+-		.icon = { .icon = &st::menuIconShop },
+-		.onClick = [=] { showOther(BusinessId()); },
+-		.keywords = { u"work"_q, u"company"_q },
+-	});
+-
+-	if (session->premiumCanBuy()) {
+-		builder.addButton({
+-			.id = u"main/send-gift"_q,
+-			.title = tr::lng_settings_gift_premium(),
+-			.icon = { .icon = &st::menuIconGiftPremium, .newBadge = true },
+-			.onClick = [=] { Ui::ChooseStarGiftRecipient(controller); },
+-			.keywords = { u"present"_q, u"send"_q },
+-		});
+-	}
+-
+-	builder.addSkip();
++void BuildPremiumSection(SectionBuilder &) {
+ }
+ 
+ void BuildHelpSection(SectionBuilder &builder) {
 diff --git a/Telegram/SourceFiles/window/main_window.cpp b/Telegram/SourceFiles/window/main_window.cpp
 index df60162..67a4c01 100644
 --- a/Telegram/SourceFiles/window/main_window.cpp
@@ -63446,7 +63861,7 @@ index 0c170d8..14ee79c 100644
  			? tr::lng_notification_reminder(tr::now, tr::marked)
  			: topicWithChat();
 diff --git a/Telegram/SourceFiles/window/window_main_menu.cpp b/Telegram/SourceFiles/window/window_main_menu.cpp
-index 7ea8518..c90f117 100644
+index 7ea8518..aa94bfe 100644
 --- a/Telegram/SourceFiles/window/window_main_menu.cpp
 +++ b/Telegram/SourceFiles/window/window_main_menu.cpp
 @@ -383,8 +383,8 @@ MainMenu::MainMenu(
@@ -63460,6 +63875,114 @@ index 7ea8518..c90f117 100644
  	_telegram->setLinksTrusted();
  	_version->setMarkedText(
  		tr::link(
+@@ -830,8 +830,6 @@ void MainMenu::chooseEmojiStatus() {
+ 	} else if (const auto widget = _badge->widget()) {
+ 		setupEmojiStatusDismiss();
+ 		_emojiStatusPanel->show(_controller, widget, _badge->sizeTag());
+-	} else {
+-		ShowPremiumPreviewBox(_controller, PremiumFeature::EmojiStatus);
+ 	}
+ }
+ 
+diff --git a/Telegram/SourceFiles/window/window_peer_menu.cpp b/Telegram/SourceFiles/window/window_peer_menu.cpp
+index 7670702..cb40f18 100644
+--- a/Telegram/SourceFiles/window/window_peer_menu.cpp
++++ b/Telegram/SourceFiles/window/window_peer_menu.cpp
+@@ -342,7 +342,6 @@ private:
+ 	void addNewMembers();
+ 	void addDeleteContact();
+ 	void addTTLSubmenu(bool addSeparator);
+-	void addSendGift();
+ 	void addCreateTopic();
+ 	void addViewAsMessages();
+ 	void addViewAsTopics();
+@@ -1260,6 +1259,9 @@ void Filler::addManageChat() {
+ }
+ 
+ void Filler::addBoostChat() {
++	if (!_peer->session().premium()) {
++		return;
++	}
+ 	if (const auto channel = _peer->asChannel()) {
+ 		if (channel->isMonoforum()) {
+ 			return;
+@@ -1297,15 +1299,6 @@ void Filler::addViewStatistics() {
+ 				}
+ 			}, &st::menuIconStats);
+ 		}
+-		if (canGetStats
+-			|| channel->amCreator()
+-			|| channel->canPostStories()) {
+-			_addAction(tr::lng_boosts_title(tr::now), [=] {
+-				if ([[maybe_unused]] const auto strong = weak.get()) {
+-					controller->showSection(Info::Boosts::Make(peer));
+-				}
+-			}, &st::menuIconBoosts);
+-		}
+ 		if (canViewEarn || canViewCreditsEarn) {
+ 			_addAction(tr::lng_channel_earn_title(tr::now), [=] {
+ 				if ([[maybe_unused]] const auto strong = weak.get()) {
+@@ -1401,7 +1394,7 @@ void Filler::addCreatePoll() {
+ }
+ 
+ void Filler::addCreateTodoList() {
+-	if (skipCreateActions()) {
++	if (skipCreateActions() || !_peer->session().premium()) {
+ 		return;
+ 	}
+ 	const auto can = _topic
+@@ -1568,6 +1561,9 @@ void Filler::addToggleNoForwards() {
+ 		}).send();
+ 	};
+ 	const auto disabledNow = !user->allowsForwarding();
++	if (!disabledNow && !_peer->session().premium()) {
++		return;
++	}
+ 	_addAction(disabledNow
+ 		? tr::lng_enable_sharing(tr::now)
+ 		: tr::lng_disable_sharing(tr::now), [=] {
+@@ -1636,33 +1632,6 @@ void Filler::addTTLSubmenu(bool addSeparator) {
+ 	}
+ }
+ 
+-void Filler::addSendGift() {
+-	const auto user = _peer->asUser();
+-	const auto channel = _peer->asBroadcast();
+-	if (!user && !channel) {
+-		return;
+-	} else if (user
+-		&& (user->isInaccessible()
+-			|| user->isSelf()
+-			|| user->isBot()
+-			|| user->isServiceUser()
+-			|| user->isNotificationsUser()
+-			|| user->isRepliesChat()
+-			|| user->isVerifyCodes()
+-			|| !user->session().premiumCanBuy())) {
+-		return;
+-	} else if (channel
+-		&& (channel->isForbidden() || !channel->stargiftsAvailable())) {
+-		return;
+-	}
+-
+-	const auto peer = _peer;
+-	const auto navigation = _controller;
+-	_addAction(tr::lng_profile_gift_premium(tr::now), [=] {
+-		Ui::ShowStarGiftBox(navigation, peer);
+-	}, &st::menuIconGiftPremium);
+-}
+-
+ void Filler::fill() {
+ 	if (_folder) {
+ 		fillArchiveActions();
+@@ -1916,7 +1885,6 @@ void Filler::fillProfileActions() {
+ 	addEditContact();
+ 	addBotToGroup();
+ 	addNewMembers();
+-	addSendGift();
+ 	addViewStatistics();
+ 	addStoryArchive();
+ 	addManageChat();
 diff --git a/Telegram/build/prepare/prepare.py b/Telegram/build/prepare/prepare.py
 index 99d12a9..166b984 100644
 --- a/Telegram/build/prepare/prepare.py
