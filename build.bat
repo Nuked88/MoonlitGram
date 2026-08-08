@@ -58,8 +58,8 @@ call "%~f0" installer "%VERSION%"
 exit /b %ERRORLEVEL%
 
 :prepare
-call :apply_patch android android.patch || exit /b 1
-call :apply_patch desktop desktop.patch
+rem desktop lives on the moonlitgram branch of our fork, so it needs no patch.
+call :apply_patch android android.patch
 exit /b %ERRORLEVEL%
 
 :apply_patch
@@ -80,7 +80,7 @@ exit /b 1
 :usage
 echo Usage: build.bat MODE [VERSION]
 echo.
-echo   prepare       Apply MoonlitGram patches to both upstream projects.
+echo   prepare       Apply the MoonlitGram patch to Telegram X.
 echo   android       Build and copy the APK using existing native dependencies.
 echo   android-deps  Build Android native dependencies. This is slow.
 echo   android-full  Build dependencies and APK.

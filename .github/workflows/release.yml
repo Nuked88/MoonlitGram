@@ -70,6 +70,10 @@ jobs:
             /opt/hostedtoolcache/CodeQL \
             /usr/local/lib/node_modules \
             /usr/local/share/powershell
+          # The image ships several NDKs of ~6 GB each; sdkmanager installs the
+          # only one we build against.
+          find /usr/local/lib/android/sdk/ndk -mindepth 1 -maxdepth 1 \
+            ! -name 23.2.8568313 -exec sudo rm -rf {} + || true
           sudo docker image prune --all --force
           df -h /
 
@@ -198,9 +202,6 @@ jobs:
           git config --global core.longpaths true
           git submodule update --init --depth=1 --recursive desktop
 
-      - name: Apply MoonlitGram changes
-        run: git -C desktop apply ..\patches\desktop.patch
-
       - name: Prepare directories
         run: |
           if not exist ThirdParty mkdir ThirdParty
@@ -314,7 +315,10 @@ jobs:
             -D DESKTOP_APP_DISABLE_CRASH_REPORTS=ON
 
       - name: Build Telegram Desktop
-        run: cmake --build desktop\out --config Release --target Telegram --parallel
+        # Bare --parallel uses every core, and four cl.exe with their PCHs do not
+        # fit in the runner's 16 GB: the build dies with C1060 "compiler is out of
+        # heap space" and C3859 "failed to create virtual memory for PCH".
+        run: cmake --build desktop\out --config Release --target Telegram --parallel 2
 
       - name: Install Inno Setup
         run: choco install innosetup --no-progress -y

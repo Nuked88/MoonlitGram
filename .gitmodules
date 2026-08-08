@@ -1,6 +1,7 @@
 [submodule "desktop"]
 	path = desktop
-	url = https://github.com/telegramdesktop/tdesktop.git
+	url = https://github.com/Nuked88/tdesktop.git
+	branch = moonlitgram
 [submodule "android"]
 	path = android
 	url = https://github.com/TGX-Android/Telegram-X.git
