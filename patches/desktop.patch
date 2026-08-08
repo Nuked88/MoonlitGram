@@ -64141,7 +64141,7 @@ index baceb0e..3841b49 100644
  		const auto empty = native ? nullptr : L" ";
  		SetWindowTheme(_hWnd, empty, empty);
 diff --git a/Telegram/SourceFiles/platform/win/windows_app_user_model_id.cpp b/Telegram/SourceFiles/platform/win/windows_app_user_model_id.cpp
-index 3d051f4..fa135a9 100644
+index 3d051f4..87abe38 100644
 --- a/Telegram/SourceFiles/platform/win/windows_app_user_model_id.cpp
 +++ b/Telegram/SourceFiles/platform/win/windows_app_user_model_id.cpp
 @@ -28,7 +28,7 @@ const PROPERTYKEY pkey_AppUserModel_ToastActivator = { { 0x9F4C2855, 0x9F79, 0x4
@@ -64149,7 +64149,7 @@ index 3d051f4..fa135a9 100644
  const WCHAR AppUserModelIdBase[] = L"Telegram.TelegramDesktop.Store";
  #else // OS_WIN_STORE
 -const WCHAR AppUserModelIdBase[] = L"Telegram.TelegramDesktop";
-+const WCHAR AppUserModelIdBase[] = L"TeleFax.TeleFaxDesktop";
++const WCHAR AppUserModelIdBase[] = L"MoonlitGram.MoonlitGramDesktop";
  #endif // OS_WIN_STORE
  
  [[nodiscard]] QString PinnedIconsPath() {
@@ -64162,7 +64162,7 @@ index 3d051f4..fa135a9 100644
  	std::wstring p = QDir::toNativeSeparators(path).toStdWString();
  
  	DWORD attributes = GetFileAttributes(p.c_str());
-@@ -345,10 +345,11 @@ bool checkInstalled(QString path = {}) {
+@@ -345,10 +345,21 @@ bool checkInstalled(QString path = {}) {
  		}
  	}
  
@@ -64170,15 +64170,25 @@ index 3d051f4..fa135a9 100644
 -	const auto old = u"Telegram Win (Unofficial)/Telegram.lnk"_q;
 -	return validateShortcutAt(path + installed)
 -		|| validateShortcutAt(path + old);
-+	// Must match the Start menu shortcut created by packaging/windows/TeleFax.iss,
-+	// otherwise the app treats itself as portable and stamps its AppUserModelID
-+	// on a shortcut of its own that carries no -workdir argument.
-+	const auto installed = u"MoonlitGram/MoonlitGram.lnk"_q;
-+	return validateShortcutAt(path + installed);
++	// Find the shortcut created by packaging/windows/TeleFax.iss. Its Start menu
++	// folder is not necessarily the current app name: Inno Setup keeps the group
++	// of the first install (UsePreviousGroup), so an upgrade from an older name
++	// leaves the shortcut in the old folder. Missing it makes the app think it is
++	// portable and stamp its AppUserModelID on an argument-less shortcut of its
++	// own, which is then what Windows pins - launching without -workdir, i.e. a
++	// fresh tdata and a new login.
++	const auto folders = QDir(path).entryList(
++		QDir::Dirs | QDir::NoDotAndDotDot);
++	for (const auto &folder : folders) {
++		if (validateShortcutAt(path + folder + u"/MoonlitGram.lnk"_q)) {
++			return true;
++		}
++	}
++	return false;
  }
  
  bool ValidateShortcut() {
-@@ -367,7 +368,7 @@ bool ValidateShortcut() {
+@@ -367,7 +378,7 @@ bool ValidateShortcut() {
  			return true;
  		}
  
