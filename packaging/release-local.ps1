@@ -76,9 +76,29 @@ if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $installer)) {
     throw "Installer non generato, non committo niente."
 }
 
-$sha = (Get-FileHash -Algorithm SHA256 -LiteralPath $installer).Hash.ToLower()
-$shaFile = Join-Path (Split-Path $installer) "SHA256SUMS-windows.txt"
-"$sha  $(Split-Path $installer -Leaf)" | Set-Content -LiteralPath $shaFile -Encoding ascii
+Write-Host ""
+Write-Host "==> APK Android" -ForegroundColor Cyan
+# Telegram X is still tracked as a patch, unlike tdesktop.
+& git -C "$root\android" apply --check "..\patches\android.patch" 2>$null
+if ($LASTEXITCODE -eq 0) {
+    & git -C "$root\android" apply "..\patches\android.patch"
+    if ($LASTEXITCODE -ne 0) { throw "android.patch non si applica." }
+} else {
+    & git -C "$root\android" apply --reverse --check "..\patches\android.patch" 2>$null
+    if ($LASTEXITCODE -ne 0) { throw "android.patch non si applica ne' e' gia' applicata." }
+}
+$apk = & powershell -NoProfile -ExecutionPolicy Bypass `
+    -File (Join-Path $root "packaging\android\build-release.ps1") -Version $version |
+    Select-Object -Last 1
+if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $apk)) {
+    throw "APK non generato, non committo niente."
+}
+
+$artifacts = @($installer, $apk)
+$shaFile = Join-Path $root "dist\SHA256SUMS.txt"
+$artifacts | ForEach-Object {
+    "$((Get-FileHash -Algorithm SHA256 -LiteralPath $_).Hash.ToLower())  $(Split-Path $_ -Leaf)"
+} | Set-Content -LiteralPath $shaFile -Encoding ascii
 
 # --- commit and push ---------------------------------------------------------
 
@@ -93,7 +113,9 @@ if (& git -C "$root\desktop" status --porcelain) {
 & git -C "$root\desktop" push fork moonlitgram
 if ($LASTEXITCODE -ne 0) { throw "Push del fork tdesktop fallito." }
 
-if (& git status --porcelain --untracked-files=no) {
+# --ignore-submodules=dirty: the android patch leaves that submodule's working
+# tree dirty by design, and it must not look like something to commit.
+if (& git status --porcelain --untracked-files=no --ignore-submodules=dirty) {
     & git add -A
     & git commit -m "MoonlitGram $version"
     if ($LASTEXITCODE -ne 0) { throw "Commit fallito." }
@@ -109,11 +131,11 @@ if ($LASTEXITCODE -ne 0) { throw "Push del tag fallito." }
 
 Write-Host ""
 Write-Host "==> release su GitHub" -ForegroundColor Cyan
-& gh release create "v$version" $installer $shaFile `
+& gh release create "v$version" @artifacts $shaFile `
     --title "MoonlitGram $version" `
     --notes "Build locale da $branch."
 if ($LASTEXITCODE -ne 0) { throw "Creazione della release fallita." }
 
 Write-Host ""
 Write-Host "  fatto: v$version" -ForegroundColor Green
-Write-Host "  $installer"
+$artifacts | ForEach-Object { Write-Host "  $_" }
