@@ -1,0 +1,4 @@
+# The Windows runner has core.autocrlf=true, so it would check the patches out
+# with CRLF and "git apply" then dies on the binary hunks with
+# "git diff header lacks filename information".
+*.patch -text

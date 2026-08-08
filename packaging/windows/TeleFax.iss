@@ -34,6 +34,10 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 CloseApplications=force
 DisableProgramGroupPage=yes
+; Ignore the TeleFax-era install dir and Start menu group, otherwise an upgrade
+; keeps installing into ...\Programs\TeleFax and ...\Start Menu\Programs\TeleFax.
+UsePreviousAppDir=no
+UsePreviousGroup=no
 UninstallDisplayName={#AppName}
 UninstallDisplayIcon={app}\{#AppExeName}
 WizardStyle=modern
@@ -46,7 +50,7 @@ Name: "italian"; MessagesFile: "compiler:Languages\Italian.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 
 [Dirs]
-Name: "{localappdata}\TeleFax\Data"
+Name: "{localappdata}\MoonlitGram\Data"
 
 [Files]
 Source: "{#BinaryDir}\Telegram.exe"; DestDir: "{app}"; DestName: "{#AppExeName}"; Flags: ignoreversion
@@ -58,11 +62,11 @@ Source: "{#SourceRoot}\desktop\LEGAL"; DestDir: "{app}"; DestName: "LEGAL.txt"; 
 Type: files; Name: "{app}\TeleFax.exe"
 
 [Icons]
-Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExeName}"; Parameters: "-workdir ""{localappdata}\TeleFax\Data"""
-Name: "{userdesktop}\{#AppName}"; Filename: "{app}\{#AppExeName}"; Parameters: "-workdir ""{localappdata}\TeleFax\Data"""; Tasks: desktopicon
+Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExeName}"; Parameters: "-workdir ""{localappdata}\MoonlitGram\Data"""
+Name: "{userdesktop}\{#AppName}"; Filename: "{app}\{#AppExeName}"; Parameters: "-workdir ""{localappdata}\MoonlitGram\Data"""; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\{#AppExeName}"; Parameters: "-workdir ""{localappdata}\TeleFax\Data"""; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#AppExeName}"; Parameters: "-workdir ""{localappdata}\MoonlitGram\Data"""; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}\modules"
