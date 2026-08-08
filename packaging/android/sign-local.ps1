@@ -7,7 +7,7 @@ $ErrorActionPreference = "Stop"
 $root = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 $keystore = Join-Path $root "signing\telefax-debug.keystore"
 if (-not (Test-Path -LiteralPath $keystore)) {
-    Write-Warning "Local TeleFax debug keystore not found; using Gradle's default signature."
+    Write-Warning "Local MoonlitGram debug keystore not found; using Gradle's default signature."
     exit 0
 }
 
@@ -41,4 +41,4 @@ if ($LASTEXITCODE -ne 0) {
     throw "APK signature verification failed."
 }
 
-Write-Host "APK signed with the local TeleFax debug key."
+Write-Host "APK signed with the local MoonlitGram debug key."

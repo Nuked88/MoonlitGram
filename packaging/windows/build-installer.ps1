@@ -43,7 +43,7 @@ if ($LASTEXITCODE -ne 0) {
   throw "Inno Setup failed with exit code $LASTEXITCODE"
 }
 
-$installer = Join-Path $OutputDir "TeleFaxSetup-$Version-x64.exe"
+$installer = Join-Path $OutputDir "MoonlitGramSetup-$Version-x64.exe"
 if (-not (Test-Path -LiteralPath $installer -PathType Leaf)) {
   throw "Installer was not generated: $installer"
 }

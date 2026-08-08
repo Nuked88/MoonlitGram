@@ -57,7 +57,7 @@ if (-not $apk) {
 
 $dist = Join-Path $root "dist\android"
 New-Item -ItemType Directory -Path $dist -Force | Out-Null
-$output = Join-Path $dist "TeleFax-$Version-universal-release.apk"
+$output = Join-Path $dist "MoonlitGram-$Version-universal-release.apk"
 Copy-Item -LiteralPath $apk.FullName -Destination $output -Force
 & (Join-Path $PSScriptRoot "sign-local.ps1") -ApkPath $output
 

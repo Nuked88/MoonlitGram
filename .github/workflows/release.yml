@@ -1,0 +1,358 @@
+name: Build and release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Artifact version (for example 0.1.2-ci)
+        required: false
+        default: ci
+  push:
+    branches:
+      - codex/windows-android-ci
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: telefax-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  metadata:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.value }}
+    steps:
+      - name: Resolve version
+        id: version
+        shell: bash
+        env:
+          REQUESTED_VERSION: ${{ inputs.version }}
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          elif [[ -n "$REQUESTED_VERSION" && "$REQUESTED_VERSION" != "ci" ]]; then
+            VERSION="$REQUESTED_VERSION"
+          else
+            VERSION="0.1.${GITHUB_RUN_NUMBER}-ci"
+          fi
+          [[ "$VERSION" =~ ^[0-9A-Za-z][0-9A-Za-z._-]*$ ]]
+          echo "value=$VERSION" >> "$GITHUB_OUTPUT"
+
+  android:
+    name: Android release APK
+    needs: metadata
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+      TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+      GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      # Telegram X's scripts/set-env.sh runs "tput sgr0/bold/setaf" under
+      # "set -e". Without TERM tput exits 2, and with TERM=dumb it exits 1
+      # because dumb has no colour capabilities; either way the step aborts.
+      TERM: xterm
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Checkout Android sources
+        run: git submodule update --init --depth=1 --recursive android
+
+      - name: Apply MoonlitGram changes
+        run: git -C android apply ../patches/android.patch
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android toolchain
+        run: |
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager \
+            "platforms;android-37.0" \
+            "build-tools;37.0.0" \
+            "ndk;23.2.8568313" \
+            "cmake;3.22.1" \
+            --channel=3
+
+      - uses: actions/cache@v4
+        id: native-cache
+        with:
+          path: |
+            android/app/jni/third_party/libvpx/build/latest
+            android/app/jni/third_party/ffmpeg/build/latest
+          key: android-native-${{ runner.os }}-${{ hashFiles('android/version.properties', 'android/scripts/**', 'patches/android.patch') }}
+
+      - name: Configure production build
+        run: |
+          test -n "$TELEGRAM_API_ID"
+          test -n "$TELEGRAM_API_HASH"
+          test -n "$GOOGLE_SERVICES_JSON"
+          test -n "$ANDROID_KEYSTORE_BASE64"
+          printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
+          jq -e '.client[].client_info.android_client_info.package_name == "com.telefax.client"' \
+            android/app/google-services.json >/dev/null
+          mkdir -p signing
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > signing/telefax.keystore
+          cat > android/local.properties <<EOF
+          sdk.dir=$ANDROID_HOME
+          app.id=com.telefax.client
+          app.name=MoonlitGram
+          telegram.api_id=$TELEGRAM_API_ID
+          telegram.api_hash=$TELEGRAM_API_HASH
+          EOF
+
+      - name: Prepare native sources
+        working-directory: android
+        run: |
+          source scripts/set-env.sh
+          export FLAVORS=latest
+          source scripts/private/patch-opus-impl.sh
+          source scripts/private/patch-androidx-media-impl.sh
+
+      - name: Build native dependencies
+        if: steps.native-cache.outputs.cache-hit != 'true'
+        working-directory: android
+        run: |
+          source scripts/set-env.sh
+          export FLAVORS=latest
+          export ABIS="arm64-v8a armeabi-v7a"
+          source scripts/private/build-vpx-impl.sh
+          source scripts/private/build-ffmpeg-impl.sh
+
+      - name: Build release APK
+        working-directory: android
+        run: ./gradlew :app:packageLatestUniversalRelease -x updateLanguages --no-daemon
+
+      - name: Sign and verify APK
+        env:
+          VERSION: ${{ needs.metadata.outputs.version }}
+        run: |
+          BUILD_CONFIG=android/app/build/generated/source/buildConfig/latestUniversal/release/org/thunderdog/challegram/BuildConfig.java
+          grep -q 'DEBUG = false' "$BUILD_CONFIG"
+          grep -q 'EXPERIMENTAL = false' "$BUILD_CONFIG"
+          APK="$(find android/app/build/outputs/apk/latestUniversal/release -name '*.apk' -print -quit)"
+          test -n "$APK"
+          mkdir -p dist/android
+          OUTPUT="dist/android/MoonlitGram-${VERSION}-universal-release.apk"
+          cp "$APK" "$OUTPUT"
+          APKSIGNER="$ANDROID_HOME/build-tools/37.0.0/apksigner"
+          "$APKSIGNER" sign \
+            --ks signing/telefax.keystore \
+            --ks-key-alias androiddebugkey \
+            --ks-pass pass:android \
+            --key-pass pass:android \
+            "$OUTPUT"
+          "$APKSIGNER" verify --verbose "$OUTPUT"
+          "$ANDROID_HOME/build-tools/37.0.0/aapt2" dump badging "$OUTPUT" |
+            grep -q "package: name='com.telefax.client'"
+          sha256sum "$OUTPUT" > dist/android/SHA256SUMS-android.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MoonlitGram-Android-${{ needs.metadata.outputs.version }}
+          path: dist/android/*
+          retention-days: 3
+          compression-level: 0
+
+  windows:
+    name: Windows x64 installer
+    needs: metadata
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 360
+    defaults:
+      run:
+        shell: cmd
+    env:
+      TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+      TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Checkout Desktop sources
+        run: |
+          git config --global core.longpaths true
+          git submodule update --init --depth=1 --recursive desktop
+
+      - name: Apply MoonlitGram changes
+        run: git -C desktop apply ..\patches\desktop.patch
+
+      - name: Prepare directories
+        run: |
+          if not exist ThirdParty mkdir ThirdParty
+          if not exist Libraries mkdir Libraries
+
+      - name: Install ATL for MSVC 14.44
+        shell: pwsh
+        run: |
+          $installer = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\setup.exe"
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $installPath = & $vswhere -latest -products * `
+            -requires Microsoft.VisualStudio.Component.VC.14.44.17.14.x86.x64 `
+            -property installationPath
+          if (-not $installPath) {
+            throw "Visual Studio with the MSVC 14.44 toolset was not found."
+          }
+          $process = Start-Process -FilePath $installer -Wait -PassThru -ArgumentList @(
+            "modify",
+            "--installPath", "`"$installPath`"",
+            "--add", "Microsoft.VisualStudio.Component.VC.14.44.17.14.ATL",
+            "--quiet",
+            "--norestart"
+          )
+          if ($process.ExitCode -notin 0, 3010) {
+            throw "Visual Studio Installer failed with exit code $($process.ExitCode)."
+          }
+
+      - name: Set up MSVC
+        uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756
+        with:
+          arch: x64
+          sdk: 10.0.26100.0
+          toolset: 14.44
+
+      - name: Verify ATL
+        shell: pwsh
+        run: |
+          $header = Join-Path $env:VCToolsInstallDir "atlmfc\include\atlbase.h"
+          if (-not (Test-Path -LiteralPath $header -PathType Leaf)) {
+            throw "ATL preflight failed: $header is missing."
+          }
+          $source = Join-Path $env:RUNNER_TEMP "atl-preflight.cpp"
+          $object = Join-Path $env:RUNNER_TEMP "atl-preflight.obj"
+          Set-Content -Encoding ascii -LiteralPath $source -Value "#include <sphelper.h>"
+          & cl.exe /nologo /c $source "/Fo$object"
+          if ($LASTEXITCODE -ne 0) {
+            throw "ATL preflight compilation failed."
+          }
+
+      - name: Configure NuGet
+        run: |
+          nuget sources Disable -Name "Microsoft Visual Studio Offline Packages"
+          nuget sources Add -Source https://api.nuget.org/v3/index.json & exit 0
+
+      - name: Cache third-party tools
+        id: windows-third-party-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ThirdParty
+          key: windows-vs2026-14.44-x64-third-party-${{ hashFiles('desktop/Telegram/build/prepare/prepare.py') }}
+          restore-keys: windows-vs2026-14.44-x64-third-party-
+
+      - name: Cache Windows libraries
+        id: windows-libraries-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: Libraries/win64
+          key: windows-vs2026-14.44-x64-libraries-${{ hashFiles('desktop/Telegram/build/prepare/prepare.py') }}
+          restore-keys: windows-vs2026-14.44-x64-libraries-
+
+      - name: Build dependencies
+        run: desktop\Telegram\build\prepare\win.bat silent
+
+      - name: Save Windows libraries
+        if: always() && steps.windows-libraries-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: Libraries/win64
+          key: windows-vs2026-14.44-x64-libraries-${{ hashFiles('desktop/Telegram/build/prepare/prepare.py') }}
+
+      - name: Save third-party tools
+        if: always() && steps.windows-third-party-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ThirdParty
+          key: windows-vs2026-14.44-x64-third-party-${{ hashFiles('desktop/Telegram/build/prepare/prepare.py') }}
+
+      - name: Validate credentials
+        shell: pwsh
+        run: |
+          if (-not $env:TELEGRAM_API_ID -or -not $env:TELEGRAM_API_HASH) {
+            throw "Telegram API secrets are missing."
+          }
+
+      - name: Configure Telegram Desktop
+        working-directory: desktop\Telegram
+        run: |
+          call configure.bat x64 ^
+            -D TDESKTOP_API_TEST=OFF ^
+            -D TDESKTOP_API_ID=%TELEGRAM_API_ID% ^
+            -D TDESKTOP_API_HASH=%TELEGRAM_API_HASH% ^
+            -D CMAKE_CONFIGURATION_TYPES=Release ^
+            -D DESKTOP_APP_DISABLE_AUTOUPDATE=ON ^
+            -D DESKTOP_APP_DISABLE_CRASH_REPORTS=ON
+
+      - name: Build Telegram Desktop
+        run: cmake --build desktop\out --config Release --target Telegram --parallel
+
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+
+      - name: Build and verify installer
+        shell: pwsh
+        env:
+          VERSION: ${{ needs.metadata.outputs.version }}
+        run: |
+          .\packaging\windows\build-installer.ps1 -Version $env:VERSION
+          $installer = "dist\windows\MoonlitGramSetup-$env:VERSION-x64.exe"
+          if (-not (Test-Path -LiteralPath $installer)) {
+            throw "Installer was not generated."
+          }
+          if ((Get-Item -LiteralPath $installer).Length -lt 10MB) {
+            throw "Installer is unexpectedly small."
+          }
+          Get-FileHash -Algorithm SHA256 -LiteralPath $installer |
+            ForEach-Object { "$($_.Hash.ToLower()) *$([IO.Path]::GetFileName($_.Path))" } |
+            Set-Content -Encoding ascii dist\windows\SHA256SUMS-windows.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MoonlitGram-Windows-${{ needs.metadata.outputs.version }}
+          path: dist/windows/*
+          retention-days: 3
+          compression-level: 0
+
+  release:
+    name: Publish GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [metadata, android, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: MoonlitGram-*
+          path: artifacts
+          merge-multiple: true
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.metadata.outputs.version }}
+        run: |
+          find artifacts -maxdepth 1 -type f ! -name SHA256SUMS.txt -print0 |
+            sort -z |
+            xargs -0 sha256sum > artifacts/SHA256SUMS.txt
+          cat > release-notes.md <<EOF
+          MoonlitGram $VERSION
+
+          Installers are built from this exact tag. Clone the corresponding
+          source with submodules using:
+
+              git clone --branch "$GITHUB_REF_NAME" --recurse-submodules \
+                https://github.com/$GITHUB_REPOSITORY.git
+          EOF
+          gh release create "$GITHUB_REF_NAME" artifacts/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "MoonlitGram $VERSION" \
+            --notes-file release-notes.md \
+            --verify-tag

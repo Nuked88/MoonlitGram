@@ -80,7 +80,7 @@ exit /b 1
 :usage
 echo Usage: build.bat MODE [VERSION]
 echo.
-echo   prepare       Apply TeleFax patches to both upstream projects.
+echo   prepare       Apply MoonlitGram patches to both upstream projects.
 echo   android       Build and copy the APK using existing native dependencies.
 echo   android-deps  Build Android native dependencies. This is slow.
 echo   android-full  Build dependencies and APK.
