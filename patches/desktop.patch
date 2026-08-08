@@ -62849,7 +62849,7 @@ index 448f699..66c8892 100644
 +  <circle fill="#888" cx="3.9" cy="12.7" r="2.2"/>
  </svg>
 diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
-index 5d52e3a..9b340f4 100644
+index 5d52e3a..d307519 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
 @@ -28,10 +28,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -62944,7 +62944,16 @@ index 5d52e3a..9b340f4 100644
  "lng_settings_password_disable" = "Disable cloud password";
  "lng_settings_password_abort" = "Abort two-step verification setup";
  "lng_settings_about_bio" = "Any details such as age, occupation or city.\nExample: 23 y.o. designer from San Francisco";
-@@ -1096,7 +1096,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -1037,6 +1037,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_settings_auto_night_warning" = "You have enabled auto-night mode. If you want to change the dark mode settings, you'll need to disable it first.";
+ "lng_settings_auto_night_disable" = "Disable";
+ "lng_settings_font_family" = "Font family";
++"lng_settings_glass_effect" = "Sidebar glass effect";
++"lng_settings_glass_opacity" = "Panel opacity";
+ 
+ "lng_settings_color_title" = "Color preview";
+ "lng_settings_color_tab_profile" = "Profile";
+@@ -1096,7 +1098,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_theme_reverting#other" = "Reverting to the old theme in {count} seconds.";
  "lng_theme_keep_changes" = "Keep changes";
  "lng_theme_revert" = "Revert";
@@ -62953,7 +62962,7 @@ index 5d52e3a..9b340f4 100644
  "lng_theme_share" = "Share";
  "lng_theme_edit" = "Edit";
  "lng_theme_delete" = "Delete";
-@@ -1168,11 +1168,11 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -1168,11 +1170,11 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_local_storage_clear" = "Clear all";
  "lng_local_storage_clear_selected" = "Clear selected";
  "lng_local_storage_clearing" = "Clearing...";
@@ -62967,7 +62976,7 @@ index 5d52e3a..9b340f4 100644
  "lng_local_storage_clearing_about" = "Please keep this window open while the cache is being cleared.";
  "lng_local_storage_cleared" = "{size} freed on your device!";
  "lng_local_storage_about" = "All media will stay in the Telegram cloud and can be re-downloaded if you need them again.";
-@@ -1192,10 +1192,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -1192,10 +1194,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_passcode_enter_first" = "Enter a passcode";
  "lng_passcode_enter_new" = "Enter new passcode";
  "lng_passcode_confirm_new" = "Re-enter new passcode";
@@ -62981,7 +62990,7 @@ index 5d52e3a..9b340f4 100644
  "lng_passcode_differ" = "Passcodes are different";
  "lng_passcode_wrong" = "Wrong passcode";
  "lng_passcode_is_same" = "Passcode was not changed";
-@@ -1207,7 +1207,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -1207,7 +1209,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_passcode_touchid" = "You need to enter your passcode\nbefore you can use Touch ID.";
  "lng_passcode_applewatch" = "You need to enter your passcode\nbefore you can use Watch to unlock.";
  "lng_passcode_systempwd" = "You need to enter your passcode\nbefore you can use system password.";
@@ -62990,7 +62999,7 @@ index 5d52e3a..9b340f4 100644
  "lng_passcode_touchid_unlock" = "unlock";
  "lng_passcode_create_button" = "Save Passcode";
  "lng_passcode_check_button" = "Submit";
-@@ -2524,7 +2524,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -2524,7 +2526,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_sure_delete_selected_days#other" = "{count} selected days";
  
  "lng_message_empty" = "Empty Message";
@@ -62999,7 +63008,7 @@ index 5d52e3a..9b340f4 100644
  "lng_message_not_found" = "Message doesn't exist.";
  
  "lng_duration_minsec_minutes#one" = "{count} min";
-@@ -3113,7 +3113,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -3113,7 +3115,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_cancel_edit_post_yes" = "Yes";
  "lng_cancel_edit_post_no" = "No";
  
@@ -63008,7 +63017,7 @@ index 5d52e3a..9b340f4 100644
  "lng_bot_share_phone" = "Do you want to share your phone number with this bot?";
  "lng_bot_share_phone_confirm" = "Share";
  "lng_bot_allow_write_title" = "Allow messaging";
-@@ -4404,7 +4404,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -4404,7 +4406,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_gift_transfer_unlocks_when_hours#one" = "In {count} hour";
  "lng_gift_transfer_unlocks_when_hours#other" = "In {count} hours";
  "lng_gift_transfer_unlocks_update_title" = "Update required";
@@ -63017,7 +63026,7 @@ index 5d52e3a..9b340f4 100644
  "lng_gift_transfer_sure" = "Do you want to transfer ownership of {name} to {recipient}?";
  "lng_gift_transfer_sure_for" = "Do you want to transfer ownership of {name} to {recipient} for {price}?";
  "lng_gift_transfer_button" = "Transfer";
-@@ -5349,6 +5349,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -5349,6 +5351,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_context_save_music_folder" = "... Downloads";
  "lng_context_save_music_about" = "Choose where you want this audio to be saved.";
  "lng_context_copy_text" = "Copy Text";
@@ -63026,7 +63035,7 @@ index 5d52e3a..9b340f4 100644
  "lng_context_open_gif" = "Open GIF";
  "lng_context_save_gif" = "Add to GIFs";
  "lng_context_delete_gif" = "Delete";
-@@ -6076,7 +6078,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -6076,7 +6080,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_theme_preview_users#one" = "{count} person is using this theme";
  "lng_theme_preview_users#other" = "{count} people are using this theme";
  
@@ -63035,7 +63044,7 @@ index 5d52e3a..9b340f4 100644
  "lng_new_version_minor" = "— Bug fixes and other minor improvements";
  
  "lng_menu_insert_unicode" = "Insert Unicode control character";
-@@ -6454,10 +6456,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -6454,10 +6458,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_group_call_context_ban_from_call" = "Ban from call";
  "lng_group_call_remove_channel" = "Remove {channel} from the video chat and ban them?";
  "lng_group_call_remove_channel_from_channel" = "Remove {channel} from the live stream?";
@@ -63048,7 +63057,7 @@ index 5d52e3a..9b340f4 100644
  "lng_group_call_mac_recording" = "Please allow **Screen Recording** for Telegram in Privacy Settings.";
  "lng_group_call_mac_settings" = "Open Settings";
  
-@@ -7110,7 +7112,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -7110,7 +7114,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_terms_update_sorry" = "We're very sorry, but this means we must part ways here. Unlike others, we don't use your data for ad targeting or other commercial purposes. Telegram only stores the information it needs to function as a secure and feature-rich cloud service. You can adjust how we use your data in Privacy & Security settings.\n\nBut if you're generally not OK with Telegram's modest requirements, it won't be possible for us to provide you with this service. You can delete your account now — or look around some more and delete it later if you feel you're not happy with the way we use your data.";
  "lng_terms_decline_and_delete" = "Decline & Delete";
  "lng_terms_back" = "Back";
@@ -63057,7 +63066,7 @@ index 5d52e3a..9b340f4 100644
  "lng_terms_delete_now" = "Delete now";
  "lng_terms_agree_to_proceed" = "Agree and proceed to {bot}.";
  
-@@ -7272,7 +7274,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -7272,7 +7276,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_passport_error_cant_read" = "Can't read this file. Please choose an image.";
  "lng_passport_bad_name" = "Please use latin characters only.";
  "lng_passport_wait_upload" = "Please wait until the file has finished uploading.";
@@ -63066,7 +63075,7 @@ index 5d52e3a..9b340f4 100644
  
  "lng_export_title" = "Export Your Data";
  "lng_export_progress_title" = "Exporting your data";
-@@ -7356,7 +7358,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -7356,7 +7360,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_language_not_found" = "Sorry, this language pack doesn't exist.";
  "lng_language_already" = "You're already using this language pack. You can change your language back at any time in Settings.";
  "lng_language_not_ready_title" = "Insufficient data";
@@ -63075,7 +63084,7 @@ index 5d52e3a..9b340f4 100644
  "lng_language_not_ready_link" = "translation platform";
  
  "lng_translate_box_error" = "Translate failed.";
-@@ -7616,10 +7618,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -7616,10 +7620,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  
  "lng_outdated_title" = "PLEASE UPDATE YOUR OPERATING SYSTEM.";
  "lng_outdated_title_bits" = "PLEASE SWITCH TO A 64-BIT OPERATING SYSTEM.";
@@ -63089,7 +63098,7 @@ index 5d52e3a..9b340f4 100644
  "lng_screen_reader_bar_disable" = "Disable";
  "lng_screen_reader_confirm_text" = "Telegram detected accessibility software is being used in your system and it is working in Screen Reader friendly mode.\n\nThis may result in unexpected changes to the way Telegram user interface works.\n\nIf you do not use Screen Reader software with Telegram, please disable this mode.";
  "lng_screen_reader_confirm_disable" = "Disable";
-@@ -7989,7 +7991,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -7989,7 +7993,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_stories_views#other" = "{count} views";
  "lng_stories_no_views" = "No views yet";
  "lng_stories_view_reactions" = "View reactions";
@@ -63158,6 +63167,118 @@ index 9bf8912..69b9c30 100644
  					"to the clipboard."));
  		} else {
  			File::OpenUrl(Core::App().changelogLink());
+diff --git a/Telegram/SourceFiles/core/core_settings.cpp b/Telegram/SourceFiles/core/core_settings.cpp
+index 373785c..f52e637 100644
+--- a/Telegram/SourceFiles/core/core_settings.cpp
++++ b/Telegram/SourceFiles/core/core_settings.cpp
+@@ -345,7 +345,9 @@ QByteArray Settings::serialize() const {
+ 	size += sizeof(qint32) // _audioPlaybackSpeed
+ 		+ sizeof(qint32) // _mediaGridZoomStep
+ 		+ sizeof(qint32) // _pullToNextChannel
+-		+ sizeof(qint32); // _chatFiltersTabsMode
++		+ sizeof(qint32) // _chatFiltersTabsMode
++		+ sizeof(qint32) // _moonlitGlassEnabled
++		+ sizeof(qint32); // _moonlitGlassOpacity
+ 
+ 	auto result = QByteArray();
+ 	result.reserve(size);
+@@ -523,6 +525,8 @@ QByteArray Settings::serialize() const {
+ 		stream << qint32(_mediaGridZoomStep);
+ 		stream << qint32(_pullToNextChannel.current() ? 1 : 0);
+ 		stream << qint32(_chatFiltersTabsMode.current());
++		stream << qint32(_moonlitGlassEnabled.current() ? 1 : 0);
++		stream << qint32(_moonlitGlassOpacity.current());
+ 	}
+ 
+ 	Ensures(result.size() == size);
+@@ -631,6 +635,8 @@ void Settings::addFromSerialized(const QByteArray &serialized) {
+ 	qint32 cornerReaction = _cornerReaction.current() ? 1 : 0;
+ 	qint32 pullToNextChannel = _pullToNextChannel.current() ? 1 : 0;
+ 	qint32 chatFiltersTabsMode = qint32(_chatFiltersTabsMode.current());
++	qint32 moonlitGlassEnabled = _moonlitGlassEnabled.current() ? 1 : 0;
++	qint32 moonlitGlassOpacity = _moonlitGlassOpacity.current();
+ 	qint32 legacySkipTranslationForLanguage = _translateButtonEnabled ? 1 : 0;
+ 	qint32 skipTranslationLanguagesCount = 0;
+ 	std::vector<LanguageId> skipTranslationLanguages;
+@@ -1052,6 +1058,12 @@ void Settings::addFromSerialized(const QByteArray &serialized) {
+ 	if (!stream.atEnd()) {
+ 		stream >> chatFiltersTabsMode;
+ 	}
++	if (!stream.atEnd()) {
++		stream >> moonlitGlassEnabled;
++	}
++	if (!stream.atEnd()) {
++		stream >> moonlitGlassOpacity;
++	}
+ 	if (stream.status() != QDataStream::Ok) {
+ 		LOG(("App Error: "
+ 			"Bad data for Core::Settings::constructFromSerialized()"));
+@@ -1303,6 +1315,11 @@ void Settings::addFromSerialized(const QByteArray &serialized) {
+ 	_chatFiltersHorizontal = (chatFiltersHorizontal == 1);
+ 	_quickDialogAction = Dialogs::Ui::QuickDialogAction(quickDialogAction);
+ 	_notificationsVolume = notificationsVolume;
++	_moonlitGlassEnabled = (moonlitGlassEnabled == 1);
++	_moonlitGlassOpacity = std::clamp(
++		int(moonlitGlassOpacity),
++		kMinMoonlitGlassOpacity,
++		kMaxMoonlitGlassOpacity);
+ }
+ 
+ void Settings::clearPref(std::string_view key) {
+diff --git a/Telegram/SourceFiles/core/core_settings.h b/Telegram/SourceFiles/core/core_settings.h
+index 7192f0d..b4594f9 100644
+--- a/Telegram/SourceFiles/core/core_settings.h
++++ b/Telegram/SourceFiles/core/core_settings.h
+@@ -121,6 +121,12 @@ public:
+ 	};
+ 
+ 	static constexpr auto kDefaultVolume = 0.9;
++	static constexpr auto kMinMoonlitGlassOpacity = 30;
++	static constexpr auto kDefaultMoonlitGlassOpacity = 81;
++	static constexpr auto kMaxMoonlitGlassOpacity = 100;
++	static_assert(
++		kMinMoonlitGlassOpacity <= kDefaultMoonlitGlassOpacity
++			&& kDefaultMoonlitGlassOpacity <= kMaxMoonlitGlassOpacity);
+ 
+ 	Settings();
+ 	~Settings();
+@@ -723,6 +729,27 @@ public:
+ 	[[nodiscard]] rpl::producer<bool> nativeWindowFrameChanges() const {
+ 		return _nativeWindowFrame.changes();
+ 	}
++	void setMoonlitGlassEnabled(bool value) {
++		_moonlitGlassEnabled = value;
++	}
++	[[nodiscard]] bool moonlitGlassEnabled() const {
++		return _moonlitGlassEnabled.current();
++	}
++	[[nodiscard]] rpl::producer<bool> moonlitGlassEnabledChanges() const {
++		return _moonlitGlassEnabled.changes();
++	}
++	void setMoonlitGlassOpacity(int value) {
++		_moonlitGlassOpacity = std::clamp(
++			value,
++			kMinMoonlitGlassOpacity,
++			kMaxMoonlitGlassOpacity);
++	}
++	[[nodiscard]] int moonlitGlassOpacity() const {
++		return _moonlitGlassOpacity.current();
++	}
++	[[nodiscard]] rpl::producer<int> moonlitGlassOpacityChanges() const {
++		return _moonlitGlassOpacity.changes();
++	}
+ 	void setSystemDarkMode(std::optional<bool> value) {
+ 		_systemDarkMode = value;
+ 	}
+@@ -1161,6 +1188,8 @@ private:
+ 	rpl::variable<int> _thirdColumnWidth = kDefaultThirdColumnWidth; // p-w
+ 	bool _notifyFromAll = true;
+ 	rpl::variable<bool> _nativeWindowFrame = false;
++	rpl::variable<bool> _moonlitGlassEnabled = true;
++	rpl::variable<int> _moonlitGlassOpacity = kDefaultMoonlitGlassOpacity;
+ 	rpl::variable<std::optional<bool>> _systemDarkMode = std::nullopt;
+ 	rpl::variable<bool> _systemDarkModeEnabled = true;
+ 	bool _systemAccentColorEnabled = false;
 diff --git a/Telegram/SourceFiles/core/crash_report_window.cpp b/Telegram/SourceFiles/core/crash_report_window.cpp
 index 07782ef..bef17fb 100644
 --- a/Telegram/SourceFiles/core/crash_report_window.cpp
@@ -63317,7 +63438,7 @@ index 43636f8..3ef73f0 100644
  
  void IndexedList::peerNameChanged(
 diff --git a/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp b/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp
-index 59ad1a4..510fa8a 100644
+index 59ad1a4..942a5c3 100644
 --- a/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp
 +++ b/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp
 @@ -138,12 +138,13 @@ constexpr auto kPreviewPostsLimit = 3;
@@ -63336,7 +63457,67 @@ index 59ad1a4..510fa8a 100644
  			break;
  		}
  		++result;
-@@ -2020,7 +2021,8 @@ void InnerWidget::mouseMoveEvent(QMouseEvent *e) {
+@@ -309,7 +310,9 @@ InnerWidget::InnerWidget(
+ 	+ st::defaultDialogRow.padding.left())
+ , _childListShown(std::move(childListShown))
+ , _freezeTimer([=] { _shownList->unfreeze(); update(); }) {
++#ifndef Q_OS_WIN
+ 	setAttribute(Qt::WA_OpaquePaintEvent, true);
++#endif
+ 	setAccessibleName(tr::lng_recent_chats(tr::now));
+ 
+ 	_communityViewable.setRepaint([=] { update(); });
+@@ -1006,6 +1009,11 @@ void InnerWidget::paintEvent(QPaintEvent *e) {
+ 	if (!_savedSublists && _controller->contentOverlapped(this, e)) {
+ 		return;
+ 	}
++#ifdef Q_OS_WIN
++	p.setCompositionMode(QPainter::CompositionMode_Source);
++	p.fillRect(e->rect(), Qt::transparent);
++	p.setCompositionMode(QPainter::CompositionMode_SourceOver);
++#endif
+ 	const auto activeEntry = _controller->activeChatEntryCurrent();
+ 	const auto videoPaused = _controller->isGifPausedAtLeastFor(
+ 		Window::GifPauseReason::Any);
+@@ -1089,7 +1097,11 @@ void InnerWidget::paintEvent(QPaintEvent *e) {
+ 			&& !context.rightButton
+ 			&& !expanding
+ 			&& !childListShown.shown
+-			&& (fullWidth > 0);
++			&& (fullWidth > 0)
++#ifdef Q_OS_WIN
++			&& false // ponytail: use an ARGB cache if direct painting becomes slow.
++#endif
++			;
+ 		if (cacheAllowed && _rowsScrollCache.hasFresh(cacheKey, cacheSize)) {
+ 			context.topicsExpanded = 0.;
+ 			context.active = false;
+@@ -1841,9 +1853,9 @@ void InnerWidget::paintPeerSearchResult(
+ 	p.fillRect(
+ 		fullRect,
+ 		(context.active
+-			? st::dialogsBgActive
++			? QBrush(st::dialogsBgActive->b)
+ 			: context.selected
+-			? st::dialogsBgOver
++			? GlassBackground(st::dialogsBgOver->c)
+ 			: currentBg()));
+ 	if (!context.active) {
+ 		result->row.paintRipple(p, 0, 0, context.width);
+@@ -1954,10 +1966,10 @@ void InnerWidget::paintPeerSearchResult(
+ }
+ 
+ QBrush InnerWidget::currentBg() const {
+-	return anim::brush(
++	return GlassBackground(anim::color(
+ 		st::dialogsBg,
+ 		st::dialogsBgOver,
+-		_childListShown.current().shown);
++		_childListShown.current().shown));
+ }
+ 
+ void InnerWidget::paintSearchTags(
+@@ -2020,7 +2032,8 @@ void InnerWidget::mouseMoveEvent(QMouseEvent *e) {
  			: kStartDragToFilterThresholdX;
  		const auto distanceExceeded = std::abs(delta.x())
  				>= style::ConvertScale(kStartDragToFilterThresholdX)
@@ -63346,7 +63527,7 @@ index 59ad1a4..510fa8a 100644
  
  		if (!_qdragging && outside && distanceExceeded) {
  			if (_pressed->history()) {
-@@ -2637,6 +2639,64 @@ const std::vector<Key> &InnerWidget::pinnedChatsOrder() const {
+@@ -2637,6 +2650,64 @@ const std::vector<Key> &InnerWidget::pinnedChatsOrder() const {
  		: owner->pinnedChatsOrder(_openedFolder);
  }
  
@@ -63411,7 +63592,7 @@ index 59ad1a4..510fa8a 100644
  void InnerWidget::checkReorderPinnedStart(QPoint localPosition) {
  	if (!_pressed
  		|| _dragging
-@@ -2661,14 +2721,17 @@ void InnerWidget::startReorderPinned(QPoint localPosition) {
+@@ -2661,14 +2732,17 @@ void InnerWidget::startReorderPinned(QPoint localPosition) {
  	Expects(_dragging != nullptr);
  
  	cancelChatPreview();
@@ -63430,7 +63611,7 @@ index 59ad1a4..510fa8a 100644
  		_pinnedRows[_draggingIndex].yadd = anim::value(0, localPosition.y() - _dragStart.y());
  		_pinnedRows[_draggingIndex].animStartTime = crl::now();
  		_pinnedShiftAnimation.start();
-@@ -2676,14 +2739,16 @@ void InnerWidget::startReorderPinned(QPoint localPosition) {
+@@ -2676,14 +2750,16 @@ void InnerWidget::startReorderPinned(QPoint localPosition) {
  }
  
  int InnerWidget::countPinnedIndex(Row *ofRow) {
@@ -63449,7 +63630,7 @@ index 59ad1a4..510fa8a 100644
  			break;
  		} else if (row == ofRow) {
  			return result;
-@@ -2694,6 +2759,10 @@ int InnerWidget::countPinnedIndex(Row *ofRow) {
+@@ -2694,6 +2770,10 @@ int InnerWidget::countPinnedIndex(Row *ofRow) {
  }
  
  void InnerWidget::savePinnedOrder() {
@@ -63460,7 +63641,7 @@ index 59ad1a4..510fa8a 100644
  	if (_savedSublists && _savedSublists->parentChat()) {
  		return;
  	}
-@@ -2764,7 +2833,10 @@ int InnerWidget::updateReorderIndexGetCount() {
+@@ -2764,7 +2844,10 @@ int InnerWidget::updateReorderIndexGetCount() {
  		return 0;
  	}
  
@@ -63472,7 +63653,7 @@ index 59ad1a4..510fa8a 100644
  	Assert(index < count);
  	if (count < 2) {
  		stopReorderPinned();
-@@ -3923,6 +3995,12 @@ void InnerWidget::contextMenuEvent(QContextMenuEvent *e) {
+@@ -3923,6 +4006,12 @@ void InnerWidget::contextMenuEvent(QContextMenuEvent *e) {
  				.filterId = _filterId,
  			},
  			addAction);
@@ -63485,7 +63666,7 @@ index 59ad1a4..510fa8a 100644
  	}
  	QObject::connect(_menu.get(), &QObject::destroyed, [=] {
  		if (_menuRow.key) {
-@@ -6202,7 +6280,9 @@ void InnerWidget::setupShortcuts() {
+@@ -6202,7 +6291,9 @@ void InnerWidget::setupShortcuts() {
  				)->indexed();
  				const auto count = Dialogs::PinnedDialogsCount(
  					_filterId,
@@ -63510,6 +63691,156 @@ index dc5b2f7..13e62f6 100644
  	void checkReorderPinnedStart(QPoint localPosition);
  	void startReorderPinned(QPoint localPosition);
  	int updateReorderIndexGetCount();
+diff --git a/Telegram/SourceFiles/dialogs/dialogs_widget.cpp b/Telegram/SourceFiles/dialogs/dialogs_widget.cpp
+index 12e9602..d63fefa 100644
+--- a/Telegram/SourceFiles/dialogs/dialogs_widget.cpp
++++ b/Telegram/SourceFiles/dialogs/dialogs_widget.cpp
+@@ -108,6 +108,27 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include <QtWidgets/QTextEdit>
+ 
+ namespace Dialogs {
++
++QBrush GlassBackground(QColor color) {
++#ifdef Q_OS_WIN
++	const auto &settings = Core::App().settings();
++	if (!settings.moonlitGlassEnabled()) {
++		return color;
++	}
++	const auto alpha = (settings.moonlitGlassOpacity() * 255 + 50) / 100;
++	auto left = color.lighter(106);
++	auto right = color.darker(104);
++	left.setAlpha(alpha);
++	right.setAlpha(alpha);
++	auto gradient = QLinearGradient(0, 0, st::columnMinimalWidthLeft, 0);
++	gradient.setColorAt(0., left);
++	gradient.setColorAt(1., right);
++	return gradient;
++#else
++	return color;
++#endif
++}
++
+ namespace {
+ 
+ constexpr auto kSearchPerPage = 50;
+@@ -737,14 +758,29 @@ Widget::Widget(
+ 	setupTouchChatPreview();
+ 
+ 	const auto overscrollBg = [=] {
+-		return anim::color(
++		auto result = anim::color(
+ 			st::dialogsBg,
+ 			st::dialogsBgOver,
+ 			_childListShown.current());
++#ifdef Q_OS_WIN
++		const auto &settings = Core::App().settings();
++		if (settings.moonlitGlassEnabled()) {
++			result.setAlpha(
++				(settings.moonlitGlassOpacity() * 255 + 50) / 100);
++		}
++#endif
++		return result;
+ 	};
+ 	_scroll->setOverscrollBg(overscrollBg());
+-	style::PaletteChanged(
+-	) | rpl::on_next([=] {
++#ifdef Q_OS_WIN
++	rpl::merge(
++		style::PaletteChanged(),
++		Core::App().settings().moonlitGlassEnabledChanges() | rpl::to_empty,
++		Core::App().settings().moonlitGlassOpacityChanges() | rpl::to_empty)
++#else
++	style::PaletteChanged()
++#endif
++	| rpl::on_next([=] {
+ 		_scroll->setOverscrollBg(overscrollBg());
+ 	}, lifetime());
+ 
+@@ -4753,14 +4789,19 @@ void Widget::paintEvent(QPaintEvent *e) {
+ 	if (r != rect()) {
+ 		p.setClipRect(r);
+ 	}
++#ifdef Q_OS_WIN
++	p.setCompositionMode(QPainter::CompositionMode_Source);
++	p.fillRect(r, Qt::transparent);
++	p.setCompositionMode(QPainter::CompositionMode_SourceOver);
++#endif
+ 	if (_showAnimation) {
+ 		_showAnimation->paintContents(p);
+ 		return;
+ 	}
+-	const auto bg = anim::brush(
++	const auto bg = GlassBackground(anim::color(
+ 		st::dialogsBg,
+ 		st::dialogsBgOver,
+-		_childListShown.current());
++		_childListShown.current()));
+ 	auto above = QRect(0, 0, width(), _scroll->y());
+ 	if (above.intersects(r)) {
+ 		p.fillRect(above.intersected(r), bg);
+diff --git a/Telegram/SourceFiles/dialogs/dialogs_widget.h b/Telegram/SourceFiles/dialogs/dialogs_widget.h
+index 67818c3..c3c20bb 100644
+--- a/Telegram/SourceFiles/dialogs/dialogs_widget.h
++++ b/Telegram/SourceFiles/dialogs/dialogs_widget.h
+@@ -75,6 +75,8 @@ struct Content;
+ 
+ namespace Dialogs {
+ 
++[[nodiscard]] QBrush GlassBackground(QColor color);
++
+ extern const char kOptionForumHideChatsList[];
+ 
+ struct RowDescriptor;
+diff --git a/Telegram/SourceFiles/dialogs/ui/dialogs_layout.cpp b/Telegram/SourceFiles/dialogs/ui/dialogs_layout.cpp
+index 0c120c5..85bb04a 100644
+--- a/Telegram/SourceFiles/dialogs/ui/dialogs_layout.cpp
++++ b/Telegram/SourceFiles/dialogs/ui/dialogs_layout.cpp
+@@ -21,6 +21,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_user.h"
+ #include "data/stickers/data_custom_emoji.h"
+ #include "dialogs/dialogs_list.h"
++#include "dialogs/dialogs_widget.h"
+ #include "dialogs/dialogs_three_state_icon.h"
+ #include "dialogs/dialogs_quick_action.h"
+ #include "dialogs/ui/dialogs_video_userpic.h"
+@@ -66,6 +67,15 @@ base::options::toggle DialogsMuteIcon({
+ 
+ const auto kPsaBadgePrefix = "cloud_lng_badge_psa_";
+ 
++[[nodiscard]] QBrush RowBackground(const PaintContext &context) {
++	if (context.active) {
++		return st::dialogsBgActive->b;
++	} else if (context.selected) {
++		return Dialogs::GlassBackground(st::dialogsBgOver->c);
++	}
++	return context.currentBg;
++}
++
+ [[nodiscard]] bool ShowUserBotIcon(not_null<UserData*> user) {
+ 	return user->isBot()
+ 		&& !user->isSupport()
+@@ -465,11 +475,7 @@ void PaintRow(
+ 	const auto thread = entry->asThread();
+ 	const auto sublist = entry->asSublist();
+ 
+-	auto bg = context.active
+-		? st::dialogsBgActive
+-		: context.selected
+-		? st::dialogsBgOver
+-		: context.currentBg;
++	const auto bg = RowBackground(context);
+ 	auto swipeTranslation = 0;
+ 	if (history
+ 		&& context.quickActionContext
+@@ -1403,7 +1409,7 @@ void PaintCollapsedRow(
+ 		const PaintContext &context) {
+ 	p.fillRect(
+ 		QRect{ 0, 0, context.width, st::dialogsImportantBarHeight },
+-		context.selected ? st::dialogsBgOver : context.currentBg);
++		RowBackground(context));
+ 
+ 	row.paintRipple(p, 0, 0, context.width);
+ 
 diff --git a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
 index a149eae..4e40f6a 100644
 --- a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
@@ -63712,6 +64043,103 @@ index 5e2e57d..b53e0af 100644
  			&titlePropVar);
  		if (SUCCEEDED(hr)) {
  			hr = propertyStore->SetValue(PKEY_Title, titlePropVar);
+diff --git a/Telegram/SourceFiles/platform/win/main_window_win.cpp b/Telegram/SourceFiles/platform/win/main_window_win.cpp
+index baceb0e..3841b49 100644
+--- a/Telegram/SourceFiles/platform/win/main_window_win.cpp
++++ b/Telegram/SourceFiles/platform/win/main_window_win.cpp
+@@ -62,6 +62,59 @@ namespace {
+ // icon click (both left or right button) was made from the active app.
+ constexpr auto kKeepActiveForTrayIcon = crl::time(500);
+ 
++void ApplyGlassBackdrop(HWND window, bool night, bool enabled) {
++	constexpr auto kBorderColorAttribute = DWORD(34);
++	const auto border = night
++		? COLORREF(RGB(35, 30, 42))
++		: COLORREF(RGB(218, 216, 222));
++	DwmSetWindowAttribute(
++		window,
++		kBorderColorAttribute,
++		&border,
++		sizeof(border));
++
++	constexpr auto kSystemBackdropType = DWORD(38);
++	struct AccentPolicy {
++		int state;
++		int flags;
++		DWORD color;
++		int animation;
++	};
++	auto policy = AccentPolicy{
++		enabled
++			? 3 // ACCENT_ENABLE_BLURBEHIND: remains active without focus.
++			: 0, // ACCENT_DISABLED.
++		0,
++		0,
++		0,
++	};
++	auto data = Dlls::WINDOWCOMPOSITIONATTRIBDATA{
++		Dlls::WINDOWCOMPOSITIONATTRIB::WCA_ACCENT_POLICY,
++		&policy,
++		sizeof(policy),
++	};
++	constexpr auto kNoSystemBackdrop = DWORD(1);
++	DwmSetWindowAttribute(
++		window,
++		kSystemBackdropType,
++		&kNoSystemBackdrop,
++		sizeof(kNoSystemBackdrop));
++	if (Dlls::SetWindowCompositionAttribute) {
++		if (Dlls::SetWindowCompositionAttribute(window, &data)) {
++			return;
++		}
++	}
++	if (!enabled) {
++		return;
++	}
++	constexpr auto kTransientWindow = DWORD(3);
++	DwmSetWindowAttribute(
++		window,
++		kSystemBackdropType,
++		&kTransientWindow,
++		sizeof(kTransientWindow));
++}
++
+ using namespace Microsoft::WRL;
+ 
+ // Taken from qtbase/src/gui/image/qpixmap_win.cpp
+@@ -383,6 +436,7 @@ MainWindow::MainWindow(not_null<Window::Controller*> controller)
+ : Window::MainWindow(controller)
+ , _private(std::make_unique<Private>(this))
+ , _taskbarHiderWindow(std::make_unique<QWindow>()) {
++	setAttribute(Qt::WA_TranslucentBackground);
+ 	qApp->installNativeEventFilter(&_private->filter);
+ 
+ 	setupNativeWindowFrame();
+@@ -431,6 +485,13 @@ void MainWindow::setupNativeWindowFrame() {
+ 	) | rpl::skip(1) | rpl::on_next([=](bool native, bool night) {
+ 		validateWindowTheme(native, night);
+ 	}, lifetime());
++
++	Core::App().settings().moonlitGlassEnabledChanges(
++	) | rpl::on_next([=](bool) {
++		validateWindowTheme(
++			Core::App().settings().nativeWindowFrame(),
++			Window::Theme::IsNightMode());
++	}, lifetime());
+ }
+ 
+ void MainWindow::shadowsActivate() {
+@@ -690,6 +751,10 @@ void MainWindow::initHook() {
+ }
+ 
+ void MainWindow::validateWindowTheme(bool native, bool night) {
++	ApplyGlassBackdrop(
++		_hWnd,
++		night,
++		Core::App().settings().moonlitGlassEnabled());
+ 	if (!IsWindows8OrGreater()) {
+ 		const auto empty = native ? nullptr : L" ";
+ 		SetWindowTheme(_hWnd, empty, empty);
 diff --git a/Telegram/SourceFiles/platform/win/windows_app_user_model_id.cpp b/Telegram/SourceFiles/platform/win/windows_app_user_model_id.cpp
 index 3d051f4..fa135a9 100644
 --- a/Telegram/SourceFiles/platform/win/windows_app_user_model_id.cpp
@@ -63759,6 +64187,105 @@ index 3d051f4..fa135a9 100644
  		if (validateShortcutAt(path)) {
  			return true;
  		}
+diff --git a/Telegram/SourceFiles/settings/sections/settings_chat.cpp b/Telegram/SourceFiles/settings/sections/settings_chat.cpp
+index be1a912..33125d1 100644
+--- a/Telegram/SourceFiles/settings/sections/settings_chat.cpp
++++ b/Telegram/SourceFiles/settings/sections/settings_chat.cpp
+@@ -36,6 +36,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "ui/widgets/buttons.h"
+ #include "ui/widgets/checkbox.h"
+ #include "ui/widgets/color_editor.h"
++#include "ui/widgets/continuous_sliders.h"
+ #include "ui/widgets/labels.h"
+ #include "ui/chat/attach/attach_extensions.h"
+ #include "ui/chat/chat_style.h"
+@@ -863,6 +864,17 @@ void BuildThemeSettingsSection(SectionBuilder &builder) {
+ 			.icon = { &st::menuIconFont },
+ 		};
+ 	});
++
++#ifdef Q_OS_WIN
++	builder.add(nullptr, [] {
++		return SearchEntry{
++			.id = u"chat/moonlit-glass"_q,
++			.title = tr::lng_settings_glass_effect(tr::now),
++			.keywords = { u"glass"_q, u"opacity"_q, u"blur"_q },
++			.icon = { &st::menuIconPalette },
++		};
++	});
++#endif
+ }
+ 
+ void BuildCloudThemesSection(SectionBuilder &builder) {
+@@ -2823,6 +2835,68 @@ void SetupThemeSettings(
+ 		});
+ 	}
+ 
++#ifdef Q_OS_WIN
++	const auto glassButton = AddButtonWithIcon(
++		container,
++		tr::lng_settings_glass_effect(),
++		st::settingsButton,
++		{ &st::menuIconPalette }
++	)->toggleOn(rpl::single(settings->moonlitGlassEnabled()));
++
++	Ui::AddSubsectionTitle(container, tr::lng_settings_glass_opacity());
++	auto sliderWithLabel = MakeSliderWithLabel(
++		container,
++		st::settingsScale,
++		st::settingsScaleLabel,
++		st::normalFont->spacew * 2,
++		st::settingsScaleLabel.style.font->width("100%"),
++		true);
++	const auto slider = sliderWithLabel.slider;
++	const auto opacityLabel = sliderWithLabel.label;
++	container->add(
++		std::move(sliderWithLabel.widget),
++		st::settingsBigScalePadding);
++	slider->setAccessibleName(tr::lng_settings_glass_opacity(tr::now));
++
++	const auto updateLabel = [=](int opacity) {
++		opacityLabel->setText(QString::number(opacity) + '%');
++	};
++	const auto applyOpacity = [=](int opacity) {
++		updateLabel(opacity);
++		if (settings->moonlitGlassOpacity() != opacity) {
++			settings->setMoonlitGlassOpacity(opacity);
++			Core::App().saveSettingsDelayed();
++		}
++	};
++	const auto minimum = Core::Settings::kMinMoonlitGlassOpacity;
++	const auto maximum = Core::Settings::kMaxMoonlitGlassOpacity;
++	slider->setPseudoDiscrete(
++		maximum - minimum + 1,
++		[=](int index) { return minimum + index; },
++		settings->moonlitGlassOpacity(),
++		applyOpacity,
++		applyOpacity);
++	updateLabel(settings->moonlitGlassOpacity());
++
++	const auto applyEnabled = [=](bool enabled) {
++		slider->setDisabled(!enabled);
++		slider->setFadeOpacity(enabled ? 1. : 0.4);
++		if (settings->moonlitGlassEnabled() != enabled) {
++			settings->setMoonlitGlassEnabled(enabled);
++			Core::App().saveSettingsDelayed();
++		}
++	};
++	applyEnabled(settings->moonlitGlassEnabled());
++	glassButton->toggledValue(
++	) | rpl::on_next(applyEnabled, glassButton->lifetime());
++	if (highlights) {
++		highlights->push_back({
++			u"chat/moonlit-glass"_q,
++			{ glassButton, { .rippleShape = true } },
++		});
++	}
++#endif
++
+ 	Ui::AddSkip(container, st::settingsCheckboxesSkip);
+ }
+ 
 diff --git a/Telegram/SourceFiles/settings/sections/settings_main.cpp b/Telegram/SourceFiles/settings/sections/settings_main.cpp
 index ea0e360..6c2af1d 100644
 --- a/Telegram/SourceFiles/settings/sections/settings_main.cpp
@@ -63884,10 +64411,42 @@ index f6a6214..b648dc5 100644
  	TrayAccountsMenu::Fill(_tray);
  
 diff --git a/Telegram/SourceFiles/window/main_window.cpp b/Telegram/SourceFiles/window/main_window.cpp
-index df60162..67a4c01 100644
+index df60162..8331323 100644
 --- a/Telegram/SourceFiles/window/main_window.cpp
 +++ b/Telegram/SourceFiles/window/main_window.cpp
-@@ -855,7 +855,7 @@ void MainWindow::updateTitle() {
+@@ -403,6 +403,15 @@ MainWindow::MainWindow(not_null<Controller*> controller)
+ 		updatePalette();
+ 	}, lifetime());
+ 
++#ifdef Q_OS_WIN
++	rpl::merge(
++		Core::App().settings().moonlitGlassEnabledChanges() | rpl::to_empty,
++		Core::App().settings().moonlitGlassOpacityChanges() | rpl::to_empty
++	) | rpl::on_next([=] {
++		updatePalette();
++	}, lifetime());
++#endif
++
+ 	Core::App().unreadBadgeChanges(
+ 	) | rpl::on_next([=] {
+ 		updateTitle();
+@@ -630,7 +639,15 @@ void MainWindow::updatePalette() {
+ 	Ui::ForceFullRepaint(this);
+ 
+ 	auto p = palette();
++#ifdef Q_OS_WIN
++	p.setColor(
++		QPalette::Window,
++		Core::App().settings().moonlitGlassEnabled()
++			? Qt::transparent
++			: st::windowBg->c);
++#else
+ 	p.setColor(QPalette::Window, st::windowBg->c);
++#endif
+ 	setPalette(p);
+ }
+ 
+@@ -855,7 +872,7 @@ void MainWindow::updateTitle() {
  		: Dialogs::Key();
  	const auto thread = key ? key.thread() : nullptr;
  	if (!thread) {
@@ -63909,6 +64468,89 @@ index 0c170d8..14ee79c 100644
  			: reminder
  			? tr::lng_notification_reminder(tr::now, tr::marked)
  			: topicWithChat();
+diff --git a/Telegram/SourceFiles/window/window.style b/Telegram/SourceFiles/window/window.style
+index 3f1e2b1..a04bc36 100644
+--- a/Telegram/SourceFiles/window/window.style
++++ b/Telegram/SourceFiles/window/window.style
+@@ -207,6 +207,7 @@ createThemeLink: InputField(defaultInputField) {
+ 
+ windowFiltersWidth: 72px;
+ windowFiltersButton: SideBarButton(defaultSideBarButton) {
++	textBg: transparent;
+ 	textTop: 40px;
+ 	textSkip: 6px;
+ 	minHeight: 62px;
+diff --git a/Telegram/SourceFiles/window/window_filters_favorite.cpp b/Telegram/SourceFiles/window/window_filters_favorite.cpp
+index f0fe6c1..2b45329 100644
+--- a/Telegram/SourceFiles/window/window_filters_favorite.cpp
++++ b/Telegram/SourceFiles/window/window_filters_favorite.cpp
+@@ -230,7 +230,9 @@ FolderFavoriteButton::FolderFavoriteButton(
+ , _st(st)
+ , _api(&controller->session().mtp())
+ , _label(st.minTextWidth) {
++#ifndef Q_OS_WIN
+ 	setAttribute(Qt::WA_OpaquePaintEvent);
++#endif
+ 
+ 	setClickedCallback([=] { openLink(); });
+ 
+@@ -273,7 +275,9 @@ int FolderFavoriteButton::resizeGetHeight(int newWidth) {
+ 
+ void FolderFavoriteButton::paintEvent(QPaintEvent *e) {
+ 	auto p = Painter(this);
++#ifndef Q_OS_WIN
+ 	p.fillRect(e->rect(), _st.textBg);
++#endif
+ 
+ 	RippleButton::paintRipple(p, 0, 0);
+ 
+diff --git a/Telegram/SourceFiles/window/window_filters_menu.cpp b/Telegram/SourceFiles/window/window_filters_menu.cpp
+index 38eea21..d620b7a 100644
+--- a/Telegram/SourceFiles/window/window_filters_menu.cpp
++++ b/Telegram/SourceFiles/window/window_filters_menu.cpp
+@@ -13,6 +13,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "window/window_main_menu.h"
+ #include "window/window_peer_menu.h"
+ #include "window/window_filters_favorite.h"
++#include "dialogs/dialogs_widget.h"
+ #include "main/main_session.h"
+ #include "base/event_filter.h"
+ #include "base/options.h"
+@@ -122,13 +123,23 @@ void FiltersMenu::setup() {
+ 	_menu.setIsMenuButton(true);
+ 	_menu.setAccessibleName(tr::lng_main_menu(tr::now));
+ 
++#ifndef Q_OS_WIN
+ 	_outer.setAttribute(Qt::WA_OpaquePaintEvent);
++#else
++	_menu.setAttribute(Qt::WA_OpaquePaintEvent, false);
++#endif
+ 	_outer.show();
+ 	_outer.paintRequest(
+ 	) | rpl::on_next([=](QRect clip) {
+ 		auto p = QPainter(&_outer);
++#ifdef Q_OS_WIN
++		p.setCompositionMode(QPainter::CompositionMode_Source);
++		p.fillRect(clip, Qt::transparent);
++		p.setCompositionMode(QPainter::CompositionMode_SourceOver);
++#endif
+ 		p.setPen(Qt::NoPen);
+-		p.setBrush(st::windowFiltersButton.textBg);
++		p.setBrush(Dialogs::GlassBackground(
++			st::sideBarBg->c));
+ 		p.drawRect(clip);
+ 	}, _outer.lifetime());
+ 
+@@ -579,6 +590,9 @@ base::unique_qptr<Ui::SideBarButton> FiltersMenu::prepareButton(
+ 		: container->add(std::move(prepared));
+ 	auto button = base::unique_qptr<Ui::SideBarButton>(std::move(added));
+ 	const auto raw = button.get();
++#ifdef Q_OS_WIN
++	raw->setAttribute(Qt::WA_OpaquePaintEvent, false);
++#endif
+ 	const auto nameText = id
+ 		? title.text.text
+ 		: tr::lng_filters_all(tr::now);
 diff --git a/Telegram/SourceFiles/window/window_main_menu.cpp b/Telegram/SourceFiles/window/window_main_menu.cpp
 index 7ea8518..aa94bfe 100644
 --- a/Telegram/SourceFiles/window/window_main_menu.cpp
