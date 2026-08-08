@@ -82,9 +82,6 @@ jobs:
       - name: Checkout Android sources
         run: git submodule update --init --depth=1 --recursive android
 
-      - name: Apply MoonlitGram changes
-        run: git -C android apply ../patches/android.patch
-
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -109,7 +106,7 @@ jobs:
           path: |
             android/app/jni/third_party/libvpx/build/latest
             android/app/jni/third_party/ffmpeg/build/latest
-          key: android-native-${{ runner.os }}-${{ hashFiles('android/version.properties', 'android/scripts/**', 'patches/android.patch') }}
+          key: android-native-${{ runner.os }}-${{ hashFiles('android/version.properties', 'android/scripts/**') }}
 
       - name: Configure production build
         run: |

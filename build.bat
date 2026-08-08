@@ -12,11 +12,9 @@ if /I "%MODE%"=="android-full" goto android_full
 if /I "%MODE%"=="windows" goto windows
 if /I "%MODE%"=="installer" goto installer
 if /I "%MODE%"=="all" goto all
-if /I "%MODE%"=="prepare" goto prepare
 goto usage
 
 :android_deps
-call :prepare || exit /b 1
 set "GIT_BASH=%ProgramFiles%\Git\usr\bin\bash.exe"
 if not exist "%GIT_BASH%" (
   echo Git for Windows not found: %GIT_BASH%
@@ -29,7 +27,6 @@ popd
 exit /b %RESULT%
 
 :android
-call :prepare || exit /b 1
 if not exist "%ROOT%android\local.properties" (
   echo Missing android\local.properties. Run: build.bat android-deps
   exit /b 1
@@ -43,7 +40,6 @@ call "%~f0" android "%VERSION%"
 exit /b %ERRORLEVEL%
 
 :windows
-call :prepare || exit /b 1
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%ROOT%packaging\windows\build-production.ps1"
 exit /b %ERRORLEVEL%
 
@@ -57,30 +53,9 @@ call "%~f0" windows "%VERSION%" || exit /b 1
 call "%~f0" installer "%VERSION%"
 exit /b %ERRORLEVEL%
 
-:prepare
-rem desktop lives on the moonlitgram branch of our fork, so it needs no patch.
-call :apply_patch android android.patch
-exit /b %ERRORLEVEL%
-
-:apply_patch
-git -c safe.directory=* -C "%ROOT%%~1" apply --check "..\patches\%~2" >nul 2>&1
-if not errorlevel 1 (
-  echo Applying %~2...
-  git -c safe.directory=* -C "%ROOT%%~1" apply "..\patches\%~2"
-  exit /b %ERRORLEVEL%
-)
-git -c safe.directory=* -C "%ROOT%%~1" apply --reverse --check "..\patches\%~2" >nul 2>&1
-if not errorlevel 1 (
-  echo %~2 already applied.
-  exit /b 0
-)
-echo Cannot apply %~2. Check local changes in %~1.
-exit /b 1
-
 :usage
 echo Usage: build.bat MODE [VERSION]
 echo.
-echo   prepare       Apply the MoonlitGram patch to Telegram X.
 echo   android       Build and copy the APK using existing native dependencies.
 echo   android-deps  Build Android native dependencies. This is slow.
 echo   android-full  Build dependencies and APK.

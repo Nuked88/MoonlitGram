@@ -78,15 +78,14 @@ if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $installer)) {
 
 Write-Host ""
 Write-Host "==> APK Android" -ForegroundColor Cyan
-# Telegram X is still tracked as a patch, unlike tdesktop.
-& git -C "$root\android" apply --check "..\patches\android.patch" 2>$null
-if ($LASTEXITCODE -eq 0) {
-    & git -C "$root\android" apply "..\patches\android.patch"
-    if ($LASTEXITCODE -ne 0) { throw "android.patch non si applica." }
-} else {
-    & git -C "$root\android" apply --reverse --check "..\patches\android.patch" 2>$null
-    if ($LASTEXITCODE -ne 0) { throw "android.patch non si applica ne' e' gia' applicata." }
+# The windows build scripts patch libvpx and ffmpeg in place, so those two
+# nested submodules are always dirty and say nothing about our own changes.
+if (& git -C "$root\android" status --porcelain --ignore-submodules=dirty) {
+    throw "android ha modifiche non committate. Committale sul branch moonlitgram e rilancia."
 }
+& git -C "$root\android" push fork moonlitgram
+if ($LASTEXITCODE -ne 0) { throw "Push del fork Telegram X fallito." }
+
 $apk = & powershell -NoProfile -ExecutionPolicy Bypass `
     -File (Join-Path $root "packaging\android\build-release.ps1") -Version $version |
     Select-Object -Last 1
