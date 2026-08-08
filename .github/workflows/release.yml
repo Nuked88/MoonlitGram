@@ -57,6 +57,22 @@ jobs:
       # because dumb has no colour capabilities; either way the step aborts.
       TERM: xterm
     steps:
+      # The two native ABIs plus the .cxx intermediates overflow the runner's
+      # ~14 GB of free space and the build dies with "No space left on device".
+      - name: Free disk space
+        run: |
+          df -h /
+          sudo rm -rf \
+            /usr/share/dotnet \
+            /usr/share/swift \
+            /usr/local/.ghcup \
+            /opt/ghc \
+            /opt/hostedtoolcache/CodeQL \
+            /usr/local/lib/node_modules \
+            /usr/local/share/powershell
+          sudo docker image prune --all --force
+          df -h /
+
       - uses: actions/checkout@v4
 
       - name: Checkout Android sources
@@ -259,14 +275,21 @@ jobs:
         run: desktop\Telegram\build\prepare\win.bat silent
 
       - name: Save Windows libraries
-        if: always() && steps.windows-libraries-cache.outputs.cache-hit != 'true'
+        # always(), so a failed build still keeps the stages it did finish. The
+        # hashFiles guard stops a run that died before "Build dependencies" from
+        # claiming the key with an empty directory.
+        if: always()
+          && steps.windows-libraries-cache.outputs.cache-hit != 'true'
+          && hashFiles('Libraries/win64/**') != ''
         uses: actions/cache/save@v4
         with:
           path: Libraries/win64
           key: windows-vs2026-14.44-x64-libraries-${{ hashFiles('desktop/Telegram/build/prepare/prepare.py') }}
 
       - name: Save third-party tools
-        if: always() && steps.windows-third-party-cache.outputs.cache-hit != 'true'
+        if: always()
+          && steps.windows-third-party-cache.outputs.cache-hit != 'true'
+          && hashFiles('ThirdParty/**') != ''
         uses: actions/cache/save@v4
         with:
           path: ThirdParty
