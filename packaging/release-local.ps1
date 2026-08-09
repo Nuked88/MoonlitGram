@@ -110,14 +110,14 @@ if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $installer)) {
 
 Write-Host ""
 Write-Host "==> pacchetto aggiornamento" -ForegroundColor Cyan
-$updateOutput = @(& powershell -NoProfile -ExecutionPolicy Bypass `
-    -File (Join-Path $root "packaging\windows\build-update.ps1") -Version $version)
+& powershell -NoProfile -ExecutionPolicy Bypass `
+    -File (Join-Path $root "packaging\windows\build-update.ps1") -Version $version
 $updateExitCode = $LASTEXITCODE
-$updateOutput | ForEach-Object { Write-Host $_ }
-$updateArtifacts = @($updateOutput | Where-Object {
-    Test-Path -LiteralPath ([string]$_)
-})
-if ($updateExitCode -ne 0 -or $updateArtifacts.Count -ne 2) {
+$updateArtifacts = @(
+    (Join-Path $root "dist\windows\tx64upd$updateVersion"),
+    (Join-Path $root "dist\windows\current4")
+)
+if ($updateExitCode -ne 0) {
     throw "Pacchetto aggiornamento non generato, non committo niente."
 }
 $updateArtifacts | ForEach-Object {
