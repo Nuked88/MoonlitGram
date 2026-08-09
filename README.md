@@ -80,21 +80,15 @@ it defaults to `0.1.1`.
 `windows` reads the Telegram production credentials from the ignored
 `android/local.properties`, configures the Desktop build, and then compiles it.
 
-## Continuous integration
+## Local releases and updates
 
-The `Build and release` workflow compiles the signed Android release APK and
-the Windows x64 installer. It runs manually for validation and automatically
-for tags named `v*`; tagged builds publish both files in one GitHub Release.
-The required Actions secrets are `TELEGRAM_API_ID`, `TELEGRAM_API_HASH`,
-`GOOGLE_SERVICES_JSON`, and `ANDROID_KEYSTORE_BASE64`. Temporary CI artifacts
-are retained for three days.
-
-After merging and testing CI, create a release from a clean, synchronized
-`main` branch with:
+Double-click `rilascia.bat` from a clean checkout. It builds Windows and
+Android, signs the Windows updater package, creates `current4`, and publishes
+all artifacts in a public GitHub Release.
 
 ```bat
-release.bat 0.1.2
+rilascia.bat
 ```
 
-This creates and pushes `v0.1.2`; GitHub builds, verifies, and publishes both
-installers together with SHA-256 checksums.
+Back up the ignored `DesktopPrivate` directory: losing that private key means
+already-installed clients can no longer verify future automatic updates.

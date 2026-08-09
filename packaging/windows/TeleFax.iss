@@ -54,6 +54,7 @@ Name: "{localappdata}\MoonlitGram\Data"
 
 [Files]
 Source: "{#BinaryDir}\Telegram.exe"; DestDir: "{app}"; DestName: "{#AppExeName}"; Flags: ignoreversion
+Source: "{#BinaryDir}\Updater.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#BinaryDir}\modules\x64\d3d\d3dcompiler_47.dll"; DestDir: "{app}\modules\x64\d3d"; Flags: ignoreversion skipifsourcedoesntexist
 Source: "{#SourceRoot}\desktop\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
 Source: "{#SourceRoot}\desktop\LEGAL"; DestDir: "{app}"; DestName: "LEGAL.txt"; Flags: ignoreversion

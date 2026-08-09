@@ -19,12 +19,19 @@ if (-not $apiId -or -not $apiHash) {
     throw "Missing Telegram credentials in android\local.properties."
 }
 
+foreach ($header in @("packer_private.h", "alpha_private.h")) {
+    if (-not (Test-Path -LiteralPath (Join-Path $root "DesktopPrivate\$header"))) {
+        throw "Missing DesktopPrivate\$header (MoonlitGram update signing key)."
+    }
+}
+
 Push-Location (Join-Path $root "desktop\Telegram")
 try {
     & .\configure.bat x64 `
         "-D" "TDESKTOP_API_TEST=OFF" `
         "-D" "TDESKTOP_API_ID=$apiId" `
-        "-D" "TDESKTOP_API_HASH=$apiHash"
+        "-D" "TDESKTOP_API_HASH=$apiHash" `
+        "-D" "DESKTOP_APP_DISABLE_AUTOUPDATE=OFF"
     if ($LASTEXITCODE -ne 0) {
         throw "Telegram Desktop configuration failed."
     }
@@ -44,7 +51,7 @@ $env:MSBUILDDISABLENODEREUSE = "1"
 & cmake --build (Join-Path $root "desktop\out") `
     --config Release `
     --target Telegram `
-    --parallel 4 `
+    --parallel 2 `
     -- /nr:false
 if ($LASTEXITCODE -ne 0) {
     throw "Telegram Desktop production build failed."

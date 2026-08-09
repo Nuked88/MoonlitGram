@@ -12,6 +12,17 @@ function Get-NextVersion([string]$previous) {
     return ($parts -join '.')
 }
 
+function Get-UpdateVersion([string]$value) {
+    if ($value -notmatch '^(\d+)\.(\d+)\.(\d+)$') {
+        throw "La versione deve essere MAJOR.MINOR.PATCH: $value"
+    }
+    $parts = @([int64]$matches[1], [int64]$matches[2], [int64]$matches[3])
+    if ($parts | Where-Object { $_ -gt 999 }) {
+        throw "Ogni parte della versione deve essere tra 0 e 999: $value"
+    }
+    return [int]($parts[0] * 1000000 + $parts[1] * 1000 + $parts[2])
+}
+
 if ($SelfTest) {
     $cases = @{
         "0.1.2"      = "0.1.3"
@@ -25,6 +36,9 @@ if ($SelfTest) {
         if ($got -ne $case.Value) {
             throw "Get-NextVersion('$($case.Key)') = '$got', expected '$($case.Value)'"
         }
+    }
+    if ((Get-UpdateVersion "0.1.3") -ne 1003) {
+        throw "Get-UpdateVersion('0.1.3') failed"
     }
     Write-Host "self-test ok"
     exit 0
@@ -46,9 +60,7 @@ $version = Read-Host "  nuova versione [$suggested]"
 if (-not $version) { $version = $suggested }
 $version = $version.Trim().TrimStart('v')
 
-if ($version -notmatch '^[0-9A-Za-z][0-9A-Za-z._-]*$') {
-    throw "Versione non valida: $version"
-}
+$updateVersion = Get-UpdateVersion $version
 if (& git tag --list "v$version") {
     throw "Il tag v$version esiste gia'."
 }
@@ -59,6 +71,26 @@ Write-Host "  branch:    $branch"
 Write-Host "  versione:  $version"
 Write-Host ""
 if ((Read-Host "  procedo? [s/N]") -notmatch '^[sSyY]') { exit 1 }
+
+$versionHeader = Join-Path $root "desktop\Telegram\SourceFiles\core\version.h"
+$versionHeaderRelative = "Telegram/SourceFiles/core/version.h"
+$desktopChanges = @(& git -C "$root\desktop" status --porcelain)
+$unexpected = @($desktopChanges | Where-Object { $_ -notmatch 'Telegram/SourceFiles/core/version\.h$' })
+if ($unexpected) {
+    throw "desktop ha modifiche non committate. Committale e rilancia."
+}
+$versionSource = Get-Content -LiteralPath $versionHeader -Raw
+$updatedVersionSource = $versionSource -replace `
+    'constexpr auto MoonlitVersion = \d+;', `
+    "constexpr auto MoonlitVersion = $updateVersion;"
+if ($updatedVersionSource -eq $versionSource -and
+    $versionSource -notmatch "constexpr auto MoonlitVersion = $updateVersion;") {
+    throw "MoonlitVersion non trovato in core/version.h."
+}
+[IO.File]::WriteAllText(
+    $versionHeader,
+    $updatedVersionSource,
+    [Text.UTF8Encoding]::new($false))
 
 # --- build (nothing is committed or pushed until this succeeds) --------------
 
@@ -74,6 +106,19 @@ $installer = & powershell -NoProfile -ExecutionPolicy Bypass `
     Select-Object -Last 1
 if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $installer)) {
     throw "Installer non generato, non committo niente."
+}
+
+Write-Host ""
+Write-Host "==> pacchetto aggiornamento" -ForegroundColor Cyan
+$updateArtifacts = @(& powershell -NoProfile -ExecutionPolicy Bypass `
+    -File (Join-Path $root "packaging\windows\build-update.ps1") -Version $version)
+if ($LASTEXITCODE -ne 0 -or $updateArtifacts.Count -ne 2) {
+    throw "Pacchetto aggiornamento non generato, non committo niente."
+}
+$updateArtifacts | ForEach-Object {
+    if (-not (Test-Path -LiteralPath $_)) {
+        throw "Artefatto aggiornamento mancante: $_"
+    }
 }
 
 Write-Host ""
@@ -93,7 +138,7 @@ if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $apk)) {
     throw "APK non generato, non committo niente."
 }
 
-$artifacts = @($installer, $apk)
+$artifacts = @($installer, $apk) + $updateArtifacts
 $shaFile = Join-Path $root "dist\SHA256SUMS.txt"
 $artifacts | ForEach-Object {
     "$((Get-FileHash -Algorithm SHA256 -LiteralPath $_).Hash.ToLower())  $(Split-Path $_ -Leaf)"
@@ -106,8 +151,16 @@ Write-Host "==> commit e push" -ForegroundColor Cyan
 
 # Our tdesktop changes live on the moonlitgram branch of the fork; push them
 # first, otherwise the submodule pointer we are about to record is unreachable.
-if (& git -C "$root\desktop" status --porcelain) {
-    throw "desktop ha modifiche non committate. Committale sul branch moonlitgram e rilancia."
+$desktopChanges = @(& git -C "$root\desktop" status --porcelain)
+$unexpected = @($desktopChanges | Where-Object { $_ -notmatch 'Telegram/SourceFiles/core/version\.h$' })
+if ($unexpected) {
+    throw "desktop contiene modifiche inattese; non pubblico la release."
+}
+& git -C "$root\desktop" diff --quiet -- $versionHeaderRelative
+if ($LASTEXITCODE -ne 0) {
+    & git -C "$root\desktop" add -- $versionHeaderRelative
+    & git -C "$root\desktop" commit -m "MoonlitGram $version"
+    if ($LASTEXITCODE -ne 0) { throw "Commit versione desktop fallito." }
 }
 & git -C "$root\desktop" push fork moonlitgram
 if ($LASTEXITCODE -ne 0) { throw "Push del fork tdesktop fallito." }
@@ -115,9 +168,12 @@ if ($LASTEXITCODE -ne 0) { throw "Push del fork tdesktop fallito." }
 # --ignore-submodules=dirty: the android patch leaves that submodule's working
 # tree dirty by design, and it must not look like something to commit.
 if (& git status --porcelain --untracked-files=no --ignore-submodules=dirty) {
-    & git add -A
-    & git commit -m "MoonlitGram $version"
-    if ($LASTEXITCODE -ne 0) { throw "Commit fallito." }
+    & git add -- desktop
+    & git diff --cached --quiet
+    if ($LASTEXITCODE -ne 0) {
+        & git commit -m "MoonlitGram $version"
+        if ($LASTEXITCODE -ne 0) { throw "Commit fallito." }
+    }
 }
 
 & git tag -a "v$version" -m "MoonlitGram $version"
