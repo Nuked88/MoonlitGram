@@ -42,7 +42,7 @@ git -c safe.directory=* push origin "v%VERSION%" || exit /b 1
 
 echo.
 echo Release build started:
-echo https://github.com/Nuked88/TeleFax/actions/workflows/release.yml
+echo https://github.com/Nuked88/MoonlitGram/actions/workflows/release.yml
 exit /b 0
 
 :usage
