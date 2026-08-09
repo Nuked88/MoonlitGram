@@ -219,10 +219,27 @@ Push-GitRef $root origin "v$version" "Tag v$version"
 
 Write-Host ""
 Write-Host "==> release su GitHub" -ForegroundColor Cyan
-& gh release create "v$version" @artifacts $shaFile `
-    --title "MoonlitGram $version" `
-    --notes "Build locale da $branch."
-if ($LASTEXITCODE -ne 0) { throw "Creazione della release fallita." }
+# La rete verso api.github.com cade a raffiche, spesso a meta' upload.
+# Percio': prima il guscio vuoto come draft (chiamata piccola), poi gli asset
+# con retry, e solo alla fine la pubblicazione. Un "create" con gli asset
+# dentro, se cade a meta', lascia dietro un draft orfano e il tentativo dopo
+# ne crea un altro; cosi' invece il draft esistente viene riusato.
+# Il create si rilancia a ogni giro e dal secondo in poi fallisce con "already
+# exists": e' atteso, infatti a decidere il retry e' solo l'esito dell'upload.
+# Niente "gh release view" per sondare: con ErrorActionPreference=Stop lo
+# stderr di un comando nativo, catturato in una condizione, e' terminante.
+for ($attempt = 1; $attempt -le 5; $attempt++) {
+    & gh release create "v$version" --draft `
+        --title "MoonlitGram $version" `
+        --notes "Build locale da $branch."
+    & gh release upload "v$version" @artifacts $shaFile --clobber
+    if ($LASTEXITCODE -eq 0) { break }
+    if ($attempt -eq 5) { throw "Upload degli asset fallito dopo 5 tentativi." }
+    Write-Warning "Upload v$version fallito, nuovo tentativo ($($attempt + 1)/5)..."
+    Start-Sleep -Seconds (5 * $attempt)
+}
+& gh release edit "v$version" --draft=false
+if ($LASTEXITCODE -ne 0) { throw "Release v$version caricata ma non pubblicata." }
 
 Write-Host ""
 Write-Host "  fatto: v$version" -ForegroundColor Green
