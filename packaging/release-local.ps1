@@ -23,6 +23,38 @@ function Get-UpdateVersion([string]$value) {
     return [int]($parts[0] * 1000000 + $parts[1] * 1000 + $parts[2])
 }
 
+function Push-GitRef(
+    [string]$repository,
+    [string]$remote,
+    [string]$ref,
+    [string]$label
+) {
+    for ($attempt = 1; $attempt -le 3; $attempt++) {
+        & git -C $repository push $remote $ref
+        if ($LASTEXITCODE -eq 0) { return }
+        if ($attempt -lt 3) {
+            Write-Warning "$label fallito, nuovo tentativo ($($attempt + 1)/3)..."
+            Start-Sleep -Seconds (3 * $attempt)
+        }
+    }
+    throw "$label fallito dopo 3 tentativi."
+}
+
+function Push-BranchIfAhead(
+    [string]$repository,
+    [string]$remote,
+    [string]$branch,
+    [string]$label
+) {
+    $ahead = & git -C $repository rev-list --count "$remote/$branch..HEAD"
+    if ($LASTEXITCODE -ne 0) { throw "Impossibile verificare $label." }
+    if ([int]$ahead -gt 0) {
+        Push-GitRef $repository $remote $branch $label
+    } else {
+        Write-Host "$label gia' sincronizzato."
+    }
+}
+
 if ($SelfTest) {
     $cases = @{
         "0.1.2"      = "0.1.3"
@@ -133,8 +165,7 @@ Write-Host "==> APK Android" -ForegroundColor Cyan
 if (& git -C "$root\android" status --porcelain --ignore-submodules=dirty) {
     throw "android ha modifiche non committate. Committale sul branch moonlitgram e rilancia."
 }
-& git -C "$root\android" push fork moonlitgram
-if ($LASTEXITCODE -ne 0) { throw "Push del fork Telegram X fallito." }
+Push-BranchIfAhead "$root\android" fork moonlitgram "Fork Telegram X"
 
 $apk = & powershell -NoProfile -ExecutionPolicy Bypass `
     -File (Join-Path $root "packaging\android\build-release.ps1") -Version $version |
@@ -167,8 +198,7 @@ if ($LASTEXITCODE -ne 0) {
     & git -C "$root\desktop" commit -m "MoonlitGram $version"
     if ($LASTEXITCODE -ne 0) { throw "Commit versione desktop fallito." }
 }
-& git -C "$root\desktop" push fork moonlitgram
-if ($LASTEXITCODE -ne 0) { throw "Push del fork tdesktop fallito." }
+Push-BranchIfAhead "$root\desktop" fork moonlitgram "Fork tdesktop"
 
 # --ignore-submodules=dirty: the android patch leaves that submodule's working
 # tree dirty by design, and it must not look like something to commit.
@@ -182,10 +212,8 @@ if (& git status --porcelain --untracked-files=no --ignore-submodules=dirty) {
 }
 
 & git tag -a "v$version" -m "MoonlitGram $version"
-& git push origin $branch
-if ($LASTEXITCODE -ne 0) { throw "Push fallito." }
-& git push origin "v$version"
-if ($LASTEXITCODE -ne 0) { throw "Push del tag fallito." }
+Push-BranchIfAhead $root origin $branch "Branch $branch"
+Push-GitRef $root origin "v$version" "Tag v$version"
 
 # --- release -----------------------------------------------------------------
 
