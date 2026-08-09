@@ -48,11 +48,14 @@ $pathValue = $env:PATH
 [Environment]::SetEnvironmentVariable("PATH", $pathValue, "Process")
 $env:MSBUILDDISABLENODEREUSE = "1"
 
+# Cap the /MP compiler instances: one cl.exe per core reserves virtual memory
+# for the precompiled header, and a full rebuild on a many-core machine runs
+# past the commit limit (C3859 / C1076).
 & cmake --build (Join-Path $root "desktop\out") `
     --config Release `
     --target Telegram `
     --parallel 2 `
-    -- /nr:false
+    -- /nr:false /p:CL_MPCount=8
 if ($LASTEXITCODE -ne 0) {
     throw "Telegram Desktop production build failed."
 }
