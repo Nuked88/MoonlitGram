@@ -30,6 +30,7 @@ Both directories are Git submodules so upstream updates remain explicit and revi
 
 ## Current status
 
+- Android upstream baseline: Telegram X `v0.29.1.1817` (stable, 2026-10-11).
 - Android: “Read aloud” is available from a text message's context menu and
   uses Android's local `TextToSpeech` engine. Long-pressing a chat row and
   dragging it activates unlimited, per-account local ordering for the main
@@ -69,18 +70,40 @@ build.bat installer
 build.bat all
 ```
 
-`android` creates the signed universal release APK and reuses native
-dependencies. It requires the ignored root `google-services.json` for
+`android` creates the signed universal release APK. Gradle builds native
+dependencies when needed and caches them. It requires the ignored root `google-services.json` for
 `com.telefax.client` and an ignored keystore configured through
 `android/local.properties`.
-`android-full` rebuilds libvpx and FFmpeg and is intended for a clean machine
-or dependency upgrades. The optional second argument is the artifact version;
+With Telegram X 0.29.1.1817, use JDK 25 and the SDK/NDK versions from
+`android/version.properties`. On Windows, set `msys2.dir` in the ignored
+`android/local.properties` (for example `K:/VARIE/DEV/TeleFax/ThirdParty/msys64`).
+Build scripts also recognize an optional portable JDK in `ThirdParty/java/jdk-25*`.
+
+`android-deps` builds the native dependencies through Gradle;
+`android-full` then also builds the APK. Both reuse Gradle's up-to-date outputs.
+The optional second argument is the artifact version;
 it defaults to `0.1.1`.
 
 `windows` reads the Telegram production credentials from the ignored
 `android/local.properties`, configures the Desktop build, and then compiles it.
 
 ## Local releases and updates
+
+### Android upstream updates
+
+Use a dedicated branch in `android`, fetch official tags with
+`git fetch --no-recurse-submodules origin --tags`, and merge the chosen stable
+tag. A merge preserves already-published MoonlitGram commits without a force
+push. Resolve conflicts, then run `git submodule update --init --recursive`
+and build/verify the APK before advancing `moonlitgram` and the parent pointer.
+
+The migration to 0.29.1 moves code generation and native builds out of source
+directories. Existing checkouts may contain old, ignored generated Java/Kotlin
+files and libvpx/FFmpeg configuration files. Back those up outside the source
+tree before the first build; do not discard local source changes with a blanket
+`git clean` or reset. Fresh checkouts do not need this migration.
+
+### Publishing
 
 Double-click `rilascia.bat` from a clean checkout. It builds Windows and
 Android, signs the Windows updater package, creates `current4`, and publishes

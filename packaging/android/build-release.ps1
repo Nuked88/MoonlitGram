@@ -6,6 +6,12 @@ param(
 $ErrorActionPreference = "Stop"
 $root = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 $android = Join-Path $root "android"
+# Prefer the optional project-local JDK; otherwise Gradle uses JAVA_HOME/PATH.
+$bundledJdk = Get-ChildItem -Path (Join-Path $root "ThirdParty\java\jdk-25*") -Directory -ErrorAction SilentlyContinue |
+    Sort-Object Name -Descending | Select-Object -First 1
+if ($bundledJdk -and (Test-Path (Join-Path $bundledJdk.FullName "bin\java.exe"))) {
+    $env:JAVA_HOME = $bundledJdk.FullName
+}
 $firebase = Join-Path $root "google-services.json"
 $firebaseTarget = Join-Path $android "app\google-services.json"
 $firebaseBackup = [IO.Path]::GetTempFileName()
@@ -31,7 +37,7 @@ try {
         $env:GIT_CONFIG_COUNT = "1"
         $env:GIT_CONFIG_KEY_0 = "safe.directory"
         $env:GIT_CONFIG_VALUE_0 = "*"
-        & .\gradlew.bat :app:packageLatestUniversalRelease -x updateLanguages --no-daemon
+        & .\gradlew.bat :app:packageLatestUniversalRelease --no-daemon
         if ($LASTEXITCODE -ne 0) {
             throw "Android release build failed."
         }
