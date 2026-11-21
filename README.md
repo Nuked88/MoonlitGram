@@ -58,6 +58,32 @@ separate from Telegram Desktop.
 The production build must be configured locally with its own Telegram
 `api_id` and `api_hash`; never commit either credential.
 
+## Linux desktop build
+
+Built natively on Debian 13 (trixie) against the system Qt 6.8 and libraries,
+without Docker. Install the `-dev` packages once (see
+`packaging/linux/build-deps.sh` for the full list of what is compiled locally),
+then from the repository root:
+
+```bash
+packaging/linux/build-deps.sh   # ada, rnnoise, tde2e, tg_owt -> Libraries/linux
+packaging/linux/build.sh        # Release build -> desktop/out/linux/bin/Telegram
+packaging/linux/install.sh      # ~/.local, add --desktop and/or --dock
+```
+
+- Dependency versions match the official Docker build
+  (`desktop/Telegram/build/docker/centos_env/Dockerfile`).
+- `build.sh` reads `telegram.api_id` / `telegram.api_hash` from the ignored
+  `android/local.properties` (or `TDESKTOP_API_ID` / `TDESKTOP_API_HASH`);
+  without them it falls back to tdesktop's public test credentials.
+- Compatibility patches for upstream submodules that are not part of the fork
+  (for example Qt 6.8 fixes in `lib_ui`) live in `packaging/linux/patches/` and
+  are applied automatically by `build.sh`.
+- The Linux app ID is `io.github.nuked88.moonlitgram` and data lives in
+  `~/.local/share/MoonlitGram`, so it does not replace the launcher, icon or
+  notifications of an installed Telegram Desktop (including Flatpak).
+- Auto-update and crash reports are disabled in Linux builds.
+
 ## Repeatable builds
 
 From the repository root:
