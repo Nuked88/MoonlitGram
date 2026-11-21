@@ -75,6 +75,18 @@ sed -e "s|^TryExec=.*|TryExec=$OPT/MoonlitGram|" \
     "$ROOT/desktop/lib/xdg/$APP_ID.desktop" > "$APPS/$APP_ID.desktop"
 update-desktop-database "$APPS" 2>/dev/null || true
 
+# Il .desktop ha DBusActivatable=true: GNOME avvia l'app chiedendo a D-Bus il
+# nome $APP_ID, quindi serve il file di servizio, altrimenti icona e menu non
+# aprono nulla (senza errori visibili).
+echo "==> Servizio D-Bus"
+DBUS_DIR="$HOME/.local/share/dbus-1/services"
+mkdir -p "$DBUS_DIR"
+printf '[D-BUS Service]\nName=%s\nExec=%s\n' "$APP_ID" "$OPT/MoonlitGram" \
+    > "$DBUS_DIR/$APP_ID.service"
+# Il bus di sessione rilegge i servizi solo su richiesta.
+gdbus call --session --dest org.freedesktop.DBus --object-path /org/freedesktop/DBus \
+    --method org.freedesktop.DBus.ReloadConfig >/dev/null 2>&1 || true
+
 if [ "$want_desktop" = 1 ]; then
     install -Dm755 "$APPS/$APP_ID.desktop" "$DESKTOP_DIR/$APP_ID.desktop"
     gio set "$DESKTOP_DIR/$APP_ID.desktop" metadata::trusted true 2>/dev/null || true
